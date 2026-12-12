@@ -1360,7 +1360,7 @@ pub fn tree_from_save(property: &SaveProperty) -> SbpResult<Vec<CategoryTree>> {
 /// Überträgt die Gruppen-Datei in den Baum des Spielstands: Namen der Datei landen in ihrer Gruppe,
 /// vorgemerkte Alt-Namen fallen weg, fehlende Gruppen und Untergruppen entstehen aus einer Vorlage.
 /// Ohne Bauplan-Datei wird nichts erfunden; gelöscht wird nur, was `prune_missing` erlaubt.
-fn merge(
+pub fn merge(
     tree: &mut Vec<CategoryTree>,
     file: &BlueprintGroupFile,
     disk_blueprint_names: Option<&HashSet<String>>,

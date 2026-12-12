@@ -218,7 +218,7 @@ eine Datei nicht im Spiel haben will, entfernt ihren Namen aus der JSON-Datei, b
 
 ## 6. Wie der Spielstand patchiert wird
 
-1. **Behälter lesen** (`crates\core\src\save_archive.rs`, `SaveArchive::read`): Kopf, Chunk-Tabelle, Body – nur lesend für `groups-extract`.
+1. **Behälter lesen** (`crates\core\src\save_archive.rs`, `SaveArchive::load`): Kopf, Chunk-Tabelle, Body – nur lesend für `groups-extract`.
 2. **BlueprintSubsystem finden** (`crates\core\src\save_body_layout.rs` / `ObjectRecord` in
    `crates\core\src\blueprint.rs`): Datensatz mit Complete-Tag (`saveVersion ≥ 53` **und**
    `packageFileVersionUE5 ≥ 1012`, `COMPLETE_TAG_SAVE_VERSION` / `COMPLETE_TAG_UE5_VERSION`). Ältere Spielstände im
@@ -240,6 +240,14 @@ eine Datei nicht im Spiel haben will, entfernt ihren Namen aus der JSON-Datei, b
 
 Diese Prüfungen sind der Grund, warum `groups-apply` auch auf einem echten 17-MB-Spielstand verlustfrei ist
 (`tools\groups-test.ps1`, Abschnitt Gruppen).
+
+### 6.1 Die Bausteine einzeln (für Feldvergleiche)
+
+Jeder Schritt steckt im Kernmodul als eigene öffentliche Funktion: `tree_from_save` (Spielstand → Baum),
+`merge` (Gruppen-Datei → Baum), `build_category_array` (Baum → Bytes), `load_file` / `save_file`
+(Gruppen-Datei). Deshalb kann ein Messprogramm außerhalb des Repositorys eine Einspielung schrittweise
+nachbauen und einzelne Felder mit von Spiel geschriebenen Gruppen vergleichen (siehe
+[status.md](status.md), offener Punkt „Spiel-Import“).
 
 ---
 
