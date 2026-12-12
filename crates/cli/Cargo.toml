@@ -1,0 +1,15 @@
+[package]
+name = "sbpupdowngrade-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "sbpupdowngrade"
+path = "src/main.rs"
+
+[dependencies]
+sbpupdowngrade-core.workspace = true
+
+[build-dependencies]
+sbpupdowngrade-winres.workspace = true

@@ -1,0 +1,26 @@
+[workspace]
+resolver = "2"
+members = ["crates/core", "crates/cli", "crates/gui", "crates/winres"]
+
+[workspace.package]
+version = "0.9.0"
+edition = "2021"
+license = "MIT"
+
+[workspace.dependencies]
+sbpupdowngrade-core = { path = "crates/core" }
+# Bauhelfer für die Windows-Dateiressourcen (Dateiicon, Versionsblock, Ablaufplan). Kein Fremdcrate:
+# die .res-Datei wird selbst geschrieben, deshalb hängt der Bau nicht an `rc.exe` oder einer SDK-Version.
+sbpupdowngrade-winres = { path = "crates/winres" }
+# `zlib-rs` statt des üblichen miniz-Backends: es ist die reine Rust-Portierung von zlib und packt
+# die Blueprint-Chunks byte-genau so wie `ZLibStream` mit `CompressionLevel.SmallestSize` in der
+# C#-Fassung. Damit sind die von beiden Programmen geschriebenen Dateien identisch, nicht nur
+# inhaltlich gleich. Reines Rust hält die Kreuzkompilierung für Linux einfach.
+flate2 = { version = "1", default-features = false, features = ["zlib-rs"] }
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
+# Kein `panic = "abort"`: die Kommandozeile meldet einen unerwarteten Fehler und verlässt das
+# Programm mit Exit-Code 4, genau wie die C#-Fassung ihren letzten Exception-Zweig.

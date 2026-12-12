@@ -1,0 +1,17 @@
+[package]
+name = "sbpupdowngrade-winres"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = """
+Bauhelfer: schreibt die Windows-Ressourcen der Programmdateien (Dateiicon und Versionsblock)
+als .res-Datei, ohne rc.exe oder andere Fremdwerkzeuge.
+"""
+publish = false
+
+[lib]
+name = "sbp_winres"
+path = "src/lib.rs"
+
+[dependencies]
+# bewusst leer: dieser Bauhelfer braucht keine Fremdcrate

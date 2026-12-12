@@ -1,0 +1,11 @@
+# Bau- und Ausgabeverzeichnisse
+/target
+/publish
+
+# Prüfläufe schreiben nach T:\TEMP\opencode – im Projektordner dürfen keine Ergebnisdateien stehen
+*.log
+**/*\[Mk*\].sbp
+**/*\[Mk*\].sbpcfg
+*.sbp.bak
+*.sav.tmp
+*.groups.tmp

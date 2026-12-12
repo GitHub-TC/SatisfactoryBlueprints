@@ -1,0 +1,46 @@
+[package]
+name = "sbpupdowngrade-gui"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "sbpupdowngrade-gui"
+path = "src/main.rs"
+
+# `wayland` ist zuschaltbar, weil WSL2/WSLg ein Fenster über den Weston-Compositor (EGL) anbietet:
+# `cargo zigbuild --release -p sbpupdowngrade-gui --target x86_64-unknown-linux-gnu --features wayland`.
+# Standard bleibt ohne dieses Merkmal gebaut (nur `x11`), siehe docs\gui-and-batch.md §4.
+[features]
+default = []
+wayland = ["eframe/wayland"]
+
+[dependencies]
+sbpupdowngrade-core.workspace = true
+# egui/eframe: reines Rust, keine C-Bibliothek. `default-features = false` hält die Kreuzbauten für
+# Linux einfach: ohne das `wayland`-Merkmal wird keine libwayland-C-Bibliothek angebunden, `x11` läuft
+# über den reinen Rust-Weg (`x11rb`), `glow` bindet OpenGL zur Laufzeit (dlopen) statt beim Bau.
+# `accesskit` gibt dem Fenster Bedienelemente mit Namen – dieselbe Fläche, die die C#-Oberfläche der
+# UI-Automation bietet (`tools\gui-test.ps1` ist der Maßstab für Phase 2).
+# `system_fonts` nimmt auf Windows Segoe UI, damit die Beschriftungen genauso aussehen wie in WPF.
+eframe = { version = "0.38", default-features = false, features = [
+    "accesskit",
+    "clipboard",
+    "default_fonts",
+    "glow",
+    "system_fonts",
+    "x11",
+] }
+egui = "0.38"
+egui_extras = "0.38"
+
+# native Dateiauswahlfenster (Ordner/Datei/Speichern) – reines Rust: auf Windows die COM-Schnittstelle
+# des Systems über das `windows`-Rust-Binding, auf Linux der XDG-Portal-Weg.
+[target.'cfg(windows)'.dependencies]
+rfd = { version = "0.18", features = ["common-controls-v6"] }
+
+[target.'cfg(not(windows))'.dependencies]
+rfd = "0.18"
+
+[build-dependencies]
+sbpupdowngrade-winres.workspace = true
