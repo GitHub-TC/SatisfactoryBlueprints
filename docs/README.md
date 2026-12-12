@@ -57,9 +57,9 @@ Freigabenamen oder Spielstandnamen**. In Tabellen und Befehlen stehen deshalb du
 | Zeichenfolge | Bedeutung |
 |---|---|
 | `<SPIELSTAND-FREIGABE>` | Speicherpfad eines echten Spielstands in einer freigegebenen Ordnerablage |
-| `<SPIELSTANDNAME>` | Name einer echten Spielstandsdatei |
+| `<SPIELSTANDNAME>` | Name einer echten Spielstandsdatei; an diesem Stand hängen die Gruppenprüfungen |
+| `<SPIELSTANDNAME 2>` | zweiter echter Spielstandname, an dem das Format gemessen wurde |
 | `<SPIELKORPUS>` | Ordner mit lesbaren Kopien echter Blueprint-Dateien (außerhalb des Repos) |
-| `Musterspielstand` | Name des Spielstands, an dem die Gruppenprüfungen hängen |
 
 Die gemessenen Zahlen (Größen, Prüfsummen-Präfixe, Fallzahlen) bleiben unangetastet: sie sind ohne die
 Namen nachvollziehbar, und ihre Änderung wäre eine neue Messung, keine Kosmetik.

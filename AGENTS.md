@@ -691,7 +691,8 @@ pwsh -NoProfile -File tools\docs-check.ps1
   Anzeige, 2 Rohrpumpen Mk2, 19 Kostenposten (Summe 2422), 26 Rezepte, UE4 522 / UE5 1017,
   Engine 5.6.1, Changelist 2148006983, Branch `++FactoryGame+rel-main-1.2.6`.
   Nach `−1` (mit Rohren): Body **761 622** B, Datei 47 213 B, Kosten 1959.
-- `Z:` = `\\SERVER\Daten` (SMB-Ausfall möglich → `net use Z: /delete /y` + neu verbinden).
+- Die Spielstände liegen auf einer Netzfreigabe (`<SPIELSTAND-FREIGABE>`; SMB-Ausfall möglich →
+  Verbindung trennen und neu verbinden).
 - Blueprint-Korpus (nur zum **Lesen** und Kalibrieren, nicht zum Bearbeiten):
   `<SPIELKORPUS>` – 207 Dateien = 156 verschiedene Blueprints (`.sbp` + `.sbpcfg`),
   SaveVersion 46/52/60, kein Blueprint nur mit Rohren.
@@ -701,7 +702,7 @@ pwsh -NoProfile -File tools\docs-check.ps1
   `verify-save.cjs` daneben).
 - **Echte Spielstände** der Spielinstallation (nur **lesen**, gearbeitet wird mit Kopien in
   `T:\TEMP\opencode\savreal\`): `<SPIELSTAND-FREIGABE>\FactoryGame\Saved\SaveGames`
-  (`server\` die Stände, `blueprints\Musterspielstand\` 635 Dateien = 316 `.sbp` + 316 `.sbpcfg`). Eine
+  (`server\` die Stände, `blueprints\<SPIELSTANDNAME>\` 635 Dateien = 316 `.sbp` + 316 `.sbpcfg`). Eine
   `blueprint-groups.json` im Ordner ist nur eine **Behauptung**: gegen Ordner und Spielstand prüfen, was
   das Spiel wirklich enthält (§4.25 in `docs\testing.md`).
 - Arbeits-/Testordner: `T:\TEMP\opencode\` (`sbpupdowngrade-test`, `sbpupdowngrade-cli`,

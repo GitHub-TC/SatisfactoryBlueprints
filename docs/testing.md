@@ -390,7 +390,7 @@ einen zweiten Durchlauf) und zählt 29 Einzelprüfungen.
 ### 4.7 Doku-Frische (`tools\docs-check.ps1`, Exit 0)
 
 ```
-Projekt       = Z:\Projekte\C#\SatisfactoryBlueprints
+Projekt       = <projektordner>
 Quellen       = 51 Dateien (Code + Projektdateien + Prüfskripte)
   ProjectRoot 1 / crates\cli 1 / crates\cli\src 1 / crates\core 1 / crates\core\examples 1
   crates\core\src 20 / crates\core\tests 1 / crates\gui 1 / crates\gui\src 9 / tools 15
@@ -1075,7 +1075,7 @@ Abschnitt d); die Läufe davor (`korpus-parity-023156` und `korpus-parity-024223
 `korpus-parity2b.log` und `korpus-parity2c.log`) melden dieselben Zahlen. Korpus, Grundordner und alle
 Arbeitsordner liegen **außerhalb des Repos** und werden nicht eingecheckt.
 
-**Der Korpus** (`T:\TEMP\opencode\korpus-sbp\Musterspielstand`, Einzeldatei-Auszählung in `scan.csv`):
+**Der Korpus** (`<SPIELKORPUS>`, Einzeldatei-Auszählung in `scan.csv`):
 
 | Merkmal | Gemessen |
 |---|---|
@@ -1089,7 +1089,7 @@ Arbeitsordner liegen **außerhalb des Repos** und werden nicht eingecheckt.
 | Exit der Auszählung | 0 bei jedem `info`-Lauf über alle 316 Dateien |
 
 Andere Menge als die 156 verschiedenen Blueprints der Rohr-Kalibrierung (§4.11): hier läuft nur der
-Ordner *Musterspielstand*, der Ordner *Grashüpfer* ist nicht dabei.
+Ordner *`<SPIELSTANDNAME>`*, der Ordner *`<SPIELSTANDNAME 2>`* ist nicht dabei.
 
 **a) `info` gegeneinander – 146 Dateien, 0 Abweichungen.** Beide Werkzeuge lesen jede Datei, der
 Kopiepfad (`cs\` gegen `rs\`) und das Programmwort werden maskiert, dann Zeile für Zeile verglichen:
@@ -1676,7 +1676,7 @@ gelesen**: gearbeitet wird ausschließlich mit Kopien, der Originalspielstand bl
 
 ```
 Spielstand-Kopie    muster-real.sav  17 350 318 B  SHA256 32932315498213C0...
-                    Original: \\SERVER\...\SaveGames\server\Musterspielstand_autosave_2_continue.sav
+                    Original: <SPIELSTAND-FREIGABE>\SaveGames\server\<SPIELSTANDNAME>_autosave_2_continue.sav
                     (17 350 318 B, vom Spiel geschrieben 2026-12-12 00:00, SHA256 gleich)
 Extraktion          Gruppen 10  Blueprints 316 (aus dem echten Stand; das sind genau die 316 .sbp-Dateien)
 Suite-Endstand      Gruppen-Datei am Ende 318 Namen (von der Suite geändert, siehe unten)
@@ -1708,7 +1708,7 @@ Einleitung).
 
 | Vergleich | Gruppen-Datei im Spielordner | neue Extraktion |
 |---|---|---|
-| Spielstand | `Musterspielstand_autosave_2.sav`, Extraktion 2026-12-11 19:12 | derselbe Dateiname, vom Spiel zuletzt **2026-12-12 11:38** geschrieben (17 295 921 B) |
+| Spielstand | `<SPIELSTANDNAME>_autosave_2.sav`, Extraktion 2026-12-11 19:12 | derselbe Dateiname, vom Spiel zuletzt **2026-12-12 11:38** geschrieben (17 295 921 B) |
 | Inhalt | 16 935 B, 552 Zeilen, **10 Kategorien**, 316 Blueprints | **10 Kategorien**, 316 Blueprints |
 | Unterschiede | – | 29 Zeilen nur alt / 35 Zeilen neu: die Namenmengen unterscheiden sich um genau einen Namen auf jeder Seite (`test [Mk1]` nur in der alten Datei, `Giesserei x16 (Etage)` nur in der neuen, wo es in der neuen Unterkategorie `Giesserei` unter `Herstellung` sitzt); `Unbestimmt` führt 20 alte gegen 19 neue Namen, sonst ist der Abstand Zeilenreihenfolge innerhalb der Unterkategorie |
 
@@ -1719,9 +1719,9 @@ dieselbe Gruppen-Datei byte-genau machen, zeigt der Lauf direkt darüber.
 Der Drift ist auch **im Spielstand selbst** nachgesehen (Suche im entpackten Leib, Skript
 `T:\TEMP\opencode\sav-geister-suchen.ps1`, Protokoll `T:\TEMP\opencode\sav-geister-namen-2.log`): der Name
 `test [Mk1]` steht **1×** in der älteren Sicherung (`autosave2-vor-umbau.sav`, Kopie von
-`Musterspielstand_autosave_2.sav.bak`) und **0×** in den beiden heutigen Ständen – das Spiel hat diesen Bauplan
+`<SPIELSTANDNAME>_autosave_2.sav.bak`) und **0×** in den beiden heutigen Ständen – das Spiel hat diesen Bauplan
 entfernt, die zugehörige `.sbp`-Datei fehlt im Ordner. Als Kontrolle, dass die Suche Umlautnamen überhaupt
-findet, dient `Musterspielstand`: je **2×** in allen drei Leibern, als UTF-8 und als UTF-16.
+findet, dient `<SPIELSTANDNAME>`: je **2×** in allen drei Leibern, als UTF-8 und als UTF-16.
 
 **Zwei Beobachtungen von der Freigabe, beide ohne Änderung durch diese Arbeit.** Die Gruppen-Datei des
 Suite-Laufs enthält am Ende **318** Namen – das ist die von der Suite selbst veränderte Fassung, **nicht**
@@ -1742,7 +1742,7 @@ geschrieben 2026-12-11 20:26, `…json.bak-20261211-201947`, geschrieben 20:12, 
 geschrieben 20:19; alle drei mit Extraktionszeit 2026-12-11 19:12) – eine Gruppen-Datei im Ordner ist also
 eine **Behauptung**, die erst gegen Ordner und Spielstand geprüft werden muss.
 
-Und `Musterspielstand_autosave_2.sav.bak` (17 319 453 B, 2026-12-11 20:11) im Serverordner ist eine Sicherung
+Und `<SPIELSTANDNAME>_autosave_2.sav.bak` (17 319 453 B, 2026-12-11 20:11) im Serverordner ist eine Sicherung
 eines `groups-apply`, der am Abend des 11.12. **im Spielstand** lief (genau dieses Benennungsschema legt
 das Werkzeug beim Ersetzen an). Im Leib dieser Sicherung steckt der Bauplan `Giesserei x16 (Etage)` noch
 nicht, im heutigen Spielstand mit demselben Namen dreimal – die `.sbp`-Datei dazu trägt die Zeit

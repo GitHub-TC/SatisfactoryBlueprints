@@ -255,7 +255,7 @@ Dateien führen nach `InstanceName` das `uint32 ObjectFlags`-Feld; ältere Bluep
 Der Tool versucht erst das Layout *mit* flags und fällt auf *ohne* zurück; entschieden wird
 nicht nach Rateglück, sondern validiert: die Header-Kette muss byte-genau bei
 `8 + objectHeadersSize` enden. Passende Treffer im Korpus: alle 207 Test-Blueprints, davon
-mehrere SaveVersion 46 (Korpus: 207 Dateien aus den Spielordnern *Grashüpfer* und *Musterspielstand*,
+mehrere SaveVersion 46 (Korpus: 207 Dateien aus den Spielordnern *`<SPIELSTANDNAME 2>`* und *`<SPIELSTANDNAME>`*,
 156 verschiedene; Belege in [testing.md](testing.md)).
 
 Rotation/Position/Scale sind **hier** (TOC) – nicht im Blob. Der Tool schreibt sie nie um, benutzt

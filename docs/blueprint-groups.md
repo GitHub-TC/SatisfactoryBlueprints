@@ -36,7 +36,7 @@ Standardname `blueprint-groups.json`, immer mit **absolutem Pfad** gelesen und g
 (`save_groups::default_path(dir)`, `save_groups::resolve_group_file(dir)`). Die Datei gehört in den
 **obersten Blueprint-Ordner**: `ResolveGroupFile` sucht erst im Zielordner, dann Schritt für Schritt in
 den darüberliegenden Ordnern. Blueprints in **Unterordnern teilen sich deshalb eine Gruppen-Datei**, und
-über Netzfreigaben (`\\SERVER\…`) wird sie auch dann gefunden, wenn der angegebene Pfad Umwege enthält.
+über Netzfreigaben (`<SPIELSTAND-FREIGABE>`) wird sie auch dann gefunden, wenn der angegebene Pfad Umwege enthält.
 Liegt wirklich nirgends eine Datei, entsteht sie beim Schreiben im angegebenen Ordner. Liegt eine Datei im
 Zielordner **und** eine darüber, gilt die im Zielordner (die nächste gewinnt) – so lassen sich
 Teilbäume gezielt mit einer eigenen Datei verwalten. JSON im camelCase-Format:
@@ -44,8 +44,8 @@ Teilbäume gezielt mit einer eigenen Datei verwalten. JSON im camelCase-Format:
 ```json
 {
   "format": "sbp-updowngrade-blueprint-groups/1",
-  "sourceSave": "\\\\SERVER\\...\\server\\Musterspielstand_autosave_0.sav",
-  "sessionName": "Musterspielstand",
+  "sourceSave": "<SPIELSTAND-FREIGABE>\\server\\<SPIELSTANDNAME>_autosave_0.sav",
+  "sessionName": "<SPIELSTANDNAME>",
   "mapName": "Map",
   "extractedUtc": "2026-12-11T10:31:22.415Z",
   "blueprintCount": 147,
@@ -123,7 +123,7 @@ sbpupdowngrade groups-list    <verzeichnis>
   Schritt (`Gruppen holen`) und schreibt die fertige Datei (§4).
 * `--save <datei|ordner>`: Spielstand selbst oder sein Ordner (dann die neueste `.sav` darin).
   **Ohne Angabe** sucht das Werkzeug in dieser Reihenfolge:
-  1. der `SaveGames`-Vorfahr des Blueprint-Ordners (z. B. `...\SaveGames\blueprints\Musterspielstand` →
+  1. der `SaveGames`-Vorfahr des Blueprint-Ordners (z. B. `...\SaveGames\blueprints\<SPIELSTANDNAME>` →
      `...\SaveGames`), dann
   2. die üblichen Standardordner (`%LOCALAPPDATA%\FactoryGame\Saved\SaveGames` und verwandte Bibliotheken).
      Auf diesem Rechner liegen die eigentlichen Spielstände in der Freigabe
@@ -140,15 +140,15 @@ sbpupdowngrade groups-list    <verzeichnis>
 Beispiel (eigene Spielstandablage auf dem Netzlaufwerk):
 
 ```
-sbpupdowngrade groups-extract "Blueprints\server\Musterspielstand" --save "\\SERVER\...\server\Musterspielstand_autosave_0.sav"
-sbpupdowngrade groups-apply   "Blueprints\server\Musterspielstand" --save "\\SERVER\...\server\Musterspielstand_autosave_0.sav"
+sbpupdowngrade groups-extract "Blueprints\server\<SPIELSTANDNAME>" --save "<SPIELSTAND-FREIGABE>\server\<SPIELSTANDNAME>_autosave_0.sav"
+sbpupdowngrade groups-apply   "Blueprints\server\<SPIELSTANDNAME>" --save "<SPIELSTAND-FREIGABE>\server\<SPIELSTANDNAME>_autosave_0.sav"
 ```
 
 Beim Einspielen meldet das Werkzeug die Änderungsbilanz (`hinzugekommen`, `entfernt`, `verschoben`,
 `neue Gruppen/Untergruppen`, `Body ±Bytes`) und den Sicherungspfad.
 
 **An einem echten Spielstand geprüft (2026-12-12).** Die Gruppen-Befehle sind an einer **Kopie** des echten
-Stands `Musterspielstand_autosave_2_continue.sav` (17 350 318 B) gefahren: 10 Gruppen, 316 Baupläne (genau die
+Stands `<SPIELSTANDNAME>_autosave_2_continue.sav` (17 350 318 B) gefahren: 10 Gruppen, 316 Baupläne (genau die
 `.sbp`-Dateien des Ordners; am Ende des Tests stehen 318 Namen in der von ihm geänderten Gruppen-Datei),
 `Gruppen-Test: 68 Prüfungen, alle OK`, und C# wie Rust schreiben auf denselben Stand dieselben Bytes
 (§4.25 in [testing.md](testing.md)). Von der Freigabe wird dabei nur gelesen. `groups-apply` ersetzt einen
