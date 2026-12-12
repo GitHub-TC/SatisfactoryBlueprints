@@ -297,7 +297,7 @@ auf der alten Stufe stehen, das Spiel zeigt im Baumenü die alten Materialien an
 ## 7. Offene Punkte
 
 - Der Import der umklassifizierten Rohre im Spiel (Klassenpfad-Umbenennung statt
-  `+ClassRedirects`) ist auf dem Entwickler-PC noch nicht am Spiel getestet.
+  `+ClassRedirects`) ist **am Spiel abgenommen** (2026-12-12, §4.27 in [testing.md](testing.md)).
 - Ein Blueprint **nur** mit Rohren fehlt im Korpus; die Absolutwerte hängen an der
   Mehrdatei-Kalibrierung (156 Dateien) und den Wiki-Kosten.
 - Die Kostentabelle der Objektklassen (191 Klassen aus den Forschungsdaten) kennt **33 Klassenarten

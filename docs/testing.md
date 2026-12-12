@@ -192,12 +192,12 @@ in `tools\crossos-check.ps1`** (und nur dort): diese Suite vergleicht Rust gegen
 | `tools\sbp-inspect.ps1` | `-Path <datei.sbp>` | Strukturprüfung **ohne** das Rust-Tool: Kopf bis EOF, Chunkgrößen (inkl. duplizierter Größenfelder), `fullSize`/`objectHeadersSize`/`allObjectsSize`/Blob-Walk, Mk-Zählung im Body, „unbekannte Stufen 7..9", `ERGEBNIS: Struktur-Prüfung OK` + Exit-Code |
 | `tools\sbp-diff-body.ps1` | `-PathA`, `-PathB`, `-Show <n>` | Bodies entpacken und Byte für Byte vergleichen; klassifiziert Abweichungen („nur Stufen-Ziffern" vs. echte Eingriffe) |
 | `tools\roundtrip-test.ps1` | `-Blueprint`, `-Tool`, `-Out` | 5 Rundläufe (`-1/+1`, `-1/+1 --no-pipes`, `-3/+3`, `+2/-2`, `-10/+10`), jeweils mit `--validate`, danach Body-Diff; erwartet `identisch`, `anders` (bewusster Rohr-Fall) oder `stufen`; jeder Fall räumt die Ergebnisse des Falls zuvor weg |
-| `tools\cli-test.ps1` | `-Blueprint`, `-Tool`, `-Out`, `-Full` | 29 Fälle / 32 Prüfungen: 22 Aufrufformen inkl. Fehlerfälle (Exit 0/1/2), 5 Sprachfälle (`--lang en`, `--lang=en`, ungültige Sprache), `SBPUPDOWNGRADE_LANG`, zwei Fälle „kaputte Datei" (deutsch + englisch) mit Pflicht zur **Erklärungszeile**, `--version` und `-V` (Exit 0, Ausgabe `sbpupdowngrade 0.9.0`) |
+| `tools\cli-test.ps1` | `-Blueprint`, `-Tool`, `-Out`, `-Full` | 29 Fälle / 32 Prüfungen: 22 Aufrufformen inkl. Fehlerfälle (Exit 0/1/2), 5 Sprachfälle (`--lang en`, `--lang=en`, ungültige Sprache), `SBPUPDOWNGRADE_LANG`, zwei Fälle „kaputte Datei" (deutsch + englisch) mit Pflicht zur **Erklärungszeile**, `--version` und `-V` (Exit 0, Ausgabe `sbpupdowngrade 0.9.1`) |
 | `tools\batch-test.ps1` | `-Blueprint`, `-Tool`, `-Work`, `-Full` | 10 Stapelszenarien (11 Aufrufe) / 29 Prüfungen: `info <verzeichnis>`, Unterordner, `.sbpcfg`, `--dry-run`, `--no-recursive`, Fehlerisolierung, Ziel-ist-Quelle, zwei Quellen → ein Ziel, `--no-overwrite`, `--in-place`, `-o`-Verbot |
 | `tools\groups-test.ps1` | `-Save`, `-Blueprint`, `-Tool`, `-Out` | **68 Prüfungen** Gruppierung über die CLI, stets an einer **Kopie** des eingefrorenen Spielstands (§4.8) |
 | `tools\crossos-check.ps1` | `-Blueprint`, `-WindowsTool`, `-LinuxTool`, `-LinuxBuild`, `-Wsl`, `-Save`, `-Log` | Windows-EXE gegen Linux-Binary, 25 Fälle in zwei Phasen (§2.2) |
 | `parity-check.ps1` (außerhalb des Repos) | `-Blueprint`, `-CsTool`, `-RustTool`, `-Save`, `-Case`, `-Log` | letzter Stand: C#-EXE gegen Rust-EXE über vier Suiten, Ausgaben + Datei-Hashes (§2.1) |
-| `tools\publish.ps1` | `-Target windows,linux,linux-static`, `-Component cli,gui`, `-Check` | Einzeldateien bauen (Cargo bzw. `cargo zigbuild`), die **reine Anwenderdoku** (`README.md` + `README.en.md`) und die **ganze** `docs\` daneben legen, `-Check` prüft jede Datei (Hilfedurchlauf bei der Kommandozeile, `ldd`-Messung bei der Oberfläche; Oberfläche auf `linux-static` ausgelassen) (§4.10) |
+| `tools\publish.ps1` | `-Target windows,linux,linux-static`, `-Component cli,gui`, `-Check` | Einzeldateien bauen (Cargo bzw. `cargo zigbuild`), die **reine Anwenderdoku** (`README.md` + `README.en.md`) und die zwei Fenstersfotos in `screenshots\` daneben legen – die tiefergehende Doku aus `docs\` bleibt im Repository (§4.10, §4.26), `-Check` prüft jede Datei (Hilfedurchlauf bei der Kommandozeile, `ldd`-Messung bei der Oberfläche; Oberfläche auf `linux-static` ausgelassen) |
 | `tools\docs-check.ps1` | `-Project` (Standard: Projektordner) | **Doku-Frische**: Banner + `Stand:` in jeder `docs\*.md`, `AGENTS.md`, `README.md`, `README.en.md`, `README-Repo.md`, `README-Repo.en.md` (die Root-Dateien ohne Banner, aber mit Zeiger auf `docs\README.md`), Stand nicht älter als die letzte Quellenänderung (Quellscan rekursiv über `*.rs`, `*.toml`, `*.ps1`, ausgenommen `target\|publish\|.git\|.vs\|bin\|obj\|TestResults`), Vollständigkeit der Dateimap in `AGENTS.md`, Doku-Index, Querverweise, keine Testartefakte im Projektordner |
 | `tools\clone-test.ps1` | `-Repo`, `-Clone`, `-Save`, `-Log` | **Klon-Nachweis** (§9): `git clone` in einen Zielordner, SHA256 der Testdateien Original ↔ Klon, `.gitattributes`-Wirksamkeit (`git check-attr`), Zeilenenden- **und BOM-Prüfung** aller Textdateien (Bytes gelesen, nicht Text), Bau im Klon ohne Warnungen, danach Rundlauf-, CLI-, Gruppen- und Doku-Check **im Klon**; erwartet Exit 0 und `ERGEBNIS: Klon-Nachweis OK` |
 | `gui-test.ps1` (außerhalb des Repos) | `-Blueprint`, `-Gui`, `-Cli`, `-Work`, `-Save`, `-Screenshot`, … | **Suite aus dem C#-Projekt** (119 Prüfungen, UI-Automation). Standardziel war der C#-Debug-Bau `Wpf\bin\Debug\net10.0-windows\SbpUpDowngrade.Gui.exe`; sie brauchte das C#-Projekt und war der **Maßstab** der Rust-Oberfläche – Protokoll §4.12 |
@@ -1839,20 +1839,80 @@ tools\docs-check.ps1            ERGEBNIS: Doku-Prüfung OK
 
 ---
 
+### 4.28 Fassung 0.9.1: Clippy-Bereinigung der Dateiressourcen, neue Pakete
+
+**Ausgangspunkt (gemessen):** Nach der Gruppen-Korrektur meldete
+`cargo clippy --workspace --all-targets` **9 Meldungen** – alle im `.res`-Schreiber
+`crates\winres` (Unit-Let-Bindung, `is_multiple_of` statt `%`, `div_ceil`, zwei wirklichkeitslose
+Verschiebungen in den Prüfungen, `as_bytes`, `assert_eq!(…, true)`, `print_literal` im
+Gegenbeispiel). Die Dokuzeile „Clippy 0 Meldungen" war damit nicht mehr haltbar.
+
+**Korrektur:** alle neun Stellen von Hand gesetzt, **ohne Verhaltensänderung** —
+`match (|| …)()` ohne Zwischenbindung, `!len().is_multiple_of(4)`, `pos.div_ceil(4) * 4`,
+Verschiebungs-Tests mit ausgeschriebenen Konstanten (`0x0000_0009`), `plan.len()` statt
+`plan.as_bytes().len()`, `assert!(…)` statt `assert_eq!(…, true)`, Kopfzeile im Formatstring statt
+`print_literal`. `crates\winres\src\lib.rs` damit 1096 Zeilen (zuvor 1097).
+
+**Messung danach:** `cargo clippy --quiet --workspace --all-targets` → **0 Meldungen** (0 warning-Zeilen,
+0 error-Zeilen, Protokoll `T:\TEMP\opencode\yx\clippy-091.log`). `cargo test --workspace` weiterhin
+**132 bestanden / 0 failed** (11 + 51 + 6 + 52 + 12, Protokoll `cargo-test-091.log`).
+`tools\cli-test.ps1` alle Fälle OK, `tools\roundtrip-test.ps1` alle Fälle OK,
+`tools\groups-test.ps1` **68 Prüfungen, alle OK** (Protokolle `cli-test-091b.log`,
+`roundtrip-091.log`, `groups-091.log`).
+
+**Fassungshebung 0.9.0 → 0.9.1** in `Cargo.toml`/`Cargo.lock`, in den beiden
+`--version`-Fällen von `tools\cli-test.ps1` (`sbpupdowngrade 0.9.1`) und in den Paketnamen der
+Anwenderdoku. Nachgebaut wird damit eine **neue Veröffentlichung**: die 0.9.0-Binärdateien
+entstanden vor der Gruppen-Korrektur und sind nicht nachrüstbar.
+
+**Veröffentlichungslauf** `tools\publish.ps1 -Component cli,gui -Check` (einmalig in dieser Runde):
+
+| Ziel | Bauteil | Datei | Größe |
+|---|---|---|---|
+| windows | cli | `sbpupdowngrade.exe` | 1 387 008 B |
+| windows | gui | `sbpupdowngrade-gui.exe` | 8 620 544 B |
+| linux | cli | `sbpupdowngrade` | 1 289 304 B |
+| linux | gui | `sbpupdowngrade-gui` | 13 225 608 B |
+| linux-static | cli | `sbpupdowngrade` | 1 291 216 B |
+
+**Dateiressourcen in den gelegten Windows-Dateien nachgemessen**
+(`T:\TEMP\opencode\yx\exe-ressourcen-messen.ps1`, Protokoll `exe-ressourcen-091.log`):
+`FileVersion` und `ProductVersion` beider Dateien **0.9.1.0**, Sprache Deutsch (Deutschland),
+Beschreibungen „Blueprint-Werkzeug für Satisfactory (Kommandozeile)" / „… (Oberfläche)";
+`.rsrc` virtuell **41 384 B** (CLI) und **41 424 B** (Oberfläche), auf der Platte jeweils 41 472 B;
+die gelegten `.res`-Vorarbeiten 41 124 B / 41 164 B.
+
+**Paketierung** `tools\release-pack.ps1 -Version 0.9.1 -Out T:\TEMP\opencode\release-091`:
+
+| Paket | Größe | SHA256 |
+|---|---|---|
+| `sbpupdowngrade-0.9.1-windows-x86_64.zip` | 5 174 113 B | `33151000cf8110f61d8eea158c5b3faa1791ed89ff462d9cef48af3e3a74b038` |
+| `sbpupdowngrade-0.9.1-linux-x86_64.zip` | 7 370 119 B | `378b96d837458653b30e3298b8a42b4ec805748d791443dfb20f77f2ac8c271b` |
+| `sbpupdowngrade-0.9.1-linux-static-x86_64.zip` | 1 316 135 B | `f052d89eb25046fd6f7f0bb2265237aeb40c7e0c18dff25c681230dd5f2e536e` |
+
+Enthalten sind je Paket die Programmdateien (Linux-Einträge mit Modus 755), `README.md`,
+`README.en.md` und die zwei Fenstersfotos; `docs\` liegt **nicht** in den ZIPs. Nach dem letzten
+Doku-Schritt wurden die README-Kopien in `publish\` aus dem Repository nachgelegt und die ZIPs neu
+gepackt — **ohne zweiten publish-Lauf**, die Programmdateien sind unverändert dieselben.
+Summenliste: `SHA256SUMS-0.9.1.txt`.
+
+---
+
 ## 5. Noch nicht geprüft (bewusste Lücken)
 
-- **Import ins Spiel** – die eigentliche Abnahme (Blueprint laden, Bänder/Rohre sichtbar, Baukosten im
-  Menü) ist bisher nicht erfolgt. Dateistruktur und Formatlogik sind geprüft, Spielakzeptanz nicht.
-  Größtes Restrisiko: die Rohr-Umklassifizierung (`Build_PipelineMK2` → `Build_Pipeline` **ohne**
-  `ClassRedirects`, umbenannte Instanznamen in `mConnections`, andere `mPowerInfo`-Blockgröße).
-  Ablauf/Zielordner: [README.md](README.md) → „Blueprint ins Spiel bringen".
-- **Gruppierung in einen echten Spielstand einspielen** – **der Werkzeug-Teil ist erledigt**: die
-  Byte-Arbeit am Spielstand (`groups-apply`) ist an **Kopien** des eingefrorenen Referenzspielstands geprüft
-  (§4.8) und am **echten** SaveGames-Stand des Spiels nachgefahren – 68 Prüfungen grün, C# und Rust darauf
-  bytegleich (§4.25). Die erste Abnahme im Spiel hat eine Ursache gezeigt und behoben: Untergruppen mit der Float-Priorität `ff ff 7f 7f` leert das Spiel in die Sammelgruppe „Unbestimmt“ (§4.27), das Kernmodul nummeriert solche Zahlen jetzt neu. Was damit nicht bewiesen ist, bleibt die Abnahme im **Spiel**: ob es die
-  umgeschriebene Blueprint-Ordnerstruktur lädt. Dafür muss der geänderte Stand in den echten SaveGames-Ordner
-  (freigegeben: `<SPIELSTAND-FREIGABE>\FactoryGame\Saved\SaveGames`) und dort
-  gestartet werden. Auf diesem Rechner ist kein Spiel installiert.
+- **Import ins Spiel** und **Gruppierung in einen echten Spielstand einspielen** – **erledigt
+  2026-12-12**: erzeugte Blueprints (`.sbp` **+** `.sbpcfg`) sind in den echten Blueprint-Ordner gelegt
+  und im Spiel geladen worden; derselbe Stand ist mit `groups-apply` umgebaut und im Spiel neu geladen
+  worden – das Blueprint-Menü zeigt die Untergruppen **gefüllt** (§4.27). Diese Abnahme hat die Ursache
+  der Sammelgruppe zutage gefördert und behoben: Untergruppen mit der Float-Priorität `ff ff 7f 7f`
+  leert das Spiel in „Unbestimmt“ (§4.27), das Kernmodul nummeriert solche Zahlen jetzt neu (§6.2 in
+  [blueprint-groups.md](blueprint-groups.md)). Nachgemessen an der vom Spiel geschriebenen Datei:
+  **61 Untergruppen, 0 mit Riesenwert, 316 Namen** (25 in neun Untergruppen, 283 in der Sammelgruppe).
+  Die Byte-Arbeit war vorher an **Kopien** geprüft (§4.8, §4.25: 68 Prüfungen, C# und Rust bytegleich).
+  Was als Rest bleibt: die Rohr-Umklassifizierung (`Build_PipelineMK2` → `Build_Pipeline` **ohne**
+  `ClassRedirects`, umbenannte Instanznamen in `mConnections`, andere `mPowerInfo`-Blockgröße) ist an
+  den importierten Blueprints gesehen, aber nicht an einem eigens dafür gebauten Blueprint **nur** mit
+  Rohren belegt (ein solcher fehlt im Korpus, Punkt unten).
 - **Rust-Oberfläche: Fenstersuite nur unter Windows fahrbar** – `crates\gui\` läuft und ist dort geprüft
   (192 Prüfungen ohne Foto-Zweig, 194 mit, §4.13; die **veröffentlichte** Windows-Datei genauso, §4.10,
   und ihr Fenstericon über Windows nachgemessen, §4.21); die Linux-Fassung ist gebaut, läuft unter WSLg

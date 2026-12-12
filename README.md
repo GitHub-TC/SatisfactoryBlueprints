@@ -258,16 +258,17 @@ Häufige Fälle:
 
 ---
 
-## Was noch nicht am Spiel abgenommen ist
+## Am Spiel abgenommen
 
-Der **Import ins Spiel** (fertige `.sbp` in
+Der **Import ins Spiel** (fertige `.sbp` **+** `.sbpcfg` in
 `%LOCALAPPDATA%\FactoryGame\Saved\SaveGames\blueprints\<SPIELSTAND>\` legen und das Spiel neu laden) und
-das **Einspielen der Gruppierung in einen echten Spielstand** sind auf dem Entwicklungsrechner nicht
-geprüft, weil dort Satisfactory nicht installiert ist: die Byte-Arbeit am Spielstand ist an einer Kopie
-geprüft. Der **Linux-Fensterstart** ist als Einzeldatei gebaut und malt dort tatsächlich – sein eigener
-Abgriff `--bild <pfad>` ist gemessen (1024 × 768); eine Bedienungsprüfung über UI-Automation ist auf Linux
-noch offen, weil WSL keine solche Brücke bietet.
-Einzelheiten: [`docs/status.md`](docs/status.md).
+das **Einspielen der Gruppierung in einen echten Spielstand** sind am Spiel selbst abgenommen: Der
+umgebaute Stand lädt, und das Blueprint-Menü zeigt die Untergruppen **gefüllt** statt der Sammelgruppe.
+Nachgemessen an der Datei, die das Spiel dabei selbst geschrieben hat: **61 Untergruppen, keine mit
+unbrauchbarer Menü-Priorität, 316 Baupläne** – 25 neu eingetragene Namen in neun Untergruppen
+(`Gleise` 4, `Bahnhof` 3, `Strecke` 3, `Warenlager` 2 …), 283 verbleiben in der Sammelgruppe.
+Protokolle §4.25 und §4.27 in [`docs/testing.md`](docs/testing.md), Stand in
+[`docs/status.md`](docs/status.md).
 
 ---
 

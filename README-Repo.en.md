@@ -181,11 +181,15 @@ icon grid (pixel count, opaque pixels) and the BMP writer behind
 | [`docs/blueprint-groups.md`](docs/blueprint-groups.md) | blueprint grouping from the savegame: group file (absolute, one per folder tree), `groups-extract` / `groups-sync` / `groups-apply`, catch-all group "New", savegame rewrite |
 | [`AGENTS.md`](AGENTS.md) | project rules, file map, critical traps, test workflow |
 
-## What has not been checked
+## What is verified in the game – and what is not
 
 Importing **into the game** (copying a blueprint into
-`%LOCALAPPDATA%\FactoryGame\Saved\SaveGames\blueprints\<SESSION>\` and reloading the save) – this
-machine has no Satisfactory installed. The same applies to **applying a grouping to a real savegame**:
-the byte work on a savegame is checked on a copy (`tools\groups-test.ps1`, and the window in
-`tools\gui-test-rs.ps1`), not in the game. For the **window** still open: running it under Linux (X11)
-and publishing it as a single file. Details: [`docs/status.md`](docs/status.md).
+`%LOCALAPPDATA%\FactoryGame\Saved\SaveGames\blueprints\<SESSION>\` and reloading the save) and
+**applying a grouping to a real savegame** are verified in the game: the modified savegame loads, and
+the blueprint menu shows the subgroups filled (§4.27 in [`docs/testing.md`](docs/testing.md)). The
+scripts check the same paths on copies beforehand – `tools\groups-test.ps1` (68 checks) and the window in
+`tools\gui-test-rs.ps1`. Still open: **driving the window under Linux**. Publishing it as a single file
+is done (`publish\windows\` and `publish\linux\`, each with the user documentation `README.md` /
+`README.en.md` and the window screenshots; `linux-static` deliberately has no window, because a fully
+statically linked file cannot load the window libraries), but a UI-automation run through the Linux
+window is not – WSLg offers no such bridge. Details: [`docs/status.md`](docs/status.md).

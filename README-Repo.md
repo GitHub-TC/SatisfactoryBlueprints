@@ -184,14 +184,16 @@ C#-Fassung.
 | [`docs/blueprint-groups.md`](docs/blueprint-groups.md) | Blueprint-Gruppierung aus dem Spielstand: Gruppen-Datei (absolut, eine pro Ordnerbaum), `groups-extract` / `groups-sync` / `groups-apply`, Sammelgruppe „Neu“, Spielstand-Umbau |
 | [`AGENTS.md`](AGENTS.md) | Projektregeln, Dateimap, kritische Fallen, Test-Workflow |
 
-## Was noch nicht geprüft ist
+## Was am Spiel abgenommen ist – und was nicht
 
 Der **Import ins Spiel** (Blueprint nach
-`%LOCALAPPDATA%\FactoryGame\Saved\SaveGames\blueprints\<SESSION>\` kopieren, Spiel neu laden) –
-auf diesem Rechner ist Satisfactory nicht installiert. Dasselbe gilt für das **Einspielen der Gruppierung
-in einen echten Spielstand**: die Byte-Arbeit am Spielstand ist an einer Kopie geprüft
-(`tools\groups-test.ps1` und die Oberfläche in `tools\gui-test-rs.ps1`), nicht am Spiel. Bei der
-**Oberfläche** offen bleibt der **Bildschirmnachweis unter Linux** – die Veröffentlichung als
-Einzeldatei ist gemacht (`publish\windows\` und `publish\linux\`, je mit der ganzen Doku; auf
-`linux-static` gibt es bewusst keine Oberfläche, weil eine statisch gebundene Datei die
-Fenster-Bibliotheken nicht laden kann). Details: [`docs/status.md`](docs/status.md).
+`%LOCALAPPDATA%\FactoryGame\Saved\SaveGames\blueprints\<SESSION>\` kopieren, Spiel neu laden) und das
+**Einspielen der Gruppierung in einen echten Spielstand** sind am Spiel abgenommen: der umgebaute Stand
+lädt, und das Blueprint-Menü zeigt die Untergruppen gefüllt (§4.27 in
+[`docs/testing.md`](docs/testing.md)). Dasselbe prüfen die Skripte vorher an Kopien –
+`tools\groups-test.ps1` (68 Prüfungen) und die Oberfläche in `tools\gui-test-rs.ps1`. Offen bleibt die
+**Bedienungsprüfung der Oberfläche unter Linux**: die Veröffentlichung als Einzeldatei ist gemacht
+(`publish\windows\` und `publish\linux\`, je mit der Anwenderdoku `README.md` / `README.en.md` und den
+Fenstersfotos; auf `linux-static` gibt es bewusst keine Oberfläche, weil eine statisch gebundene Datei
+die Fenster-Bibliotheken nicht laden kann), ein Durchlauf durch das Linux-Fenster über UI-Automation ist
+es nicht – WSLg stellt keine solche Brücke bereit. Details: [`docs/status.md`](docs/status.md).

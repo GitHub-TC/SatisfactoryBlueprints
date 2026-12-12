@@ -356,6 +356,52 @@ Der Tool liest die Datei **nicht** strukturiert, sondern kopiert sie byte-genau 
 Namen (`… [Mk6].sbpcfg`). Bewusste Grenze: Name/Beschreibung des Blueprints im Spiel bleiben
 unverändert, auch wenn der Dateiname die neue Stufe zeigt.
 
+### 6.1 Drei Fassungen im Spielordner: 3, 4 und 6 (gemessen 2026-12-12)
+
+Die Feldertabelle oben gilt für Fassung 6. Im Spielordner liegen die Sidecars in **drei Fassungen**
+nebeneinander – ausgemessen an 778 `.sbpcfg`-Dateien aus vier Blueprint-Ordnern
+(`blueprints\<SPIELSTAND>`, `<SPIELSTAND 2>`, `<SPIELSTAND 3>`, `<SPIELSTAND 4>`;
+Auswertung `T:\TEMP\opencode\yx\sbpcfg-auswertung.ps1`, Protokoll `sbpcfg-auswertung.log`):
+
+| Fassung | Dateien | Größen | Schwanz nach `iconLibraryType` |
+|---|---|---|---|
+| 3 | 181 | 96 … 214 B | keiner – die Datei endet nach `iconLibraryType` |
+| 4 | 139 | 50 … 254 B | int32-Schalter; bei `1` folgen drei FString-Felder: Kennung (18 Zeichen + NUL, Längefeld 19), Spielername (`<SPIELERNAME>`, 112 × und 15 ×, zwei Namen), Plattform (`STEAM`, 127 ×); bei `0` endet die Datei nach dem Schalter |
+| 6 | 458 | 101 … 273 B | fünf weitere Bytes, fünf gemessene Muster (Tabelle unten) |
+
+Alle 778 Dateien lassen sich mit diesem Layout **restlos** lesen (kein Restbyte). Die Felder davor
+sind in allen drei Fassungen gleich: `version`, `description`, `iconID`, `iconColor` (4 Float),
+`referencedIconLibrary`, `iconLibraryType`.
+
+| Schwanz (5 Bytes, Fassung 6) | Dateien | Lesart |
+|---|---|---|
+| `06 01 00 00 00` | 141 | `serviceProvider` 6, `playerInfoTableIndex` 1 (Fall der Feldtabelle oben) |
+| `06 00 00 00 00` | 119 | `serviceProvider` 6, Index 0 |
+| `00 00 00 00 00` | 93 | beides 0 |
+| `00 ff ff ff ff` | 8 | 0, Index −1 |
+| `01 00 00 00 13` | 97 | trägt die ersten fünf Bytes des Fassung-4-Spielersblocks (Schalter `1`, dann das Niederbyte der Kennungslänge 19) – eine Fassung-4-Datei desselben Bauplans hängt genau diese Felder mit 46 Bytes mehr vollständig an (`…3x5 Förderbandblock unten.sbpcfg`: 153 B als Fassung 6, 199 B als Fassung 4). Was das Spiel damit tut, ist nicht belegt |
+
+Zwei weitere Messungen an demselben Korpus:
+
+- **Die Fassung folgt dem Schreibzeitpunkt, nicht dem Bauplan.** Die Datei-Zeitstempel der vier Ordner
+  sortieren sich exakt nach Fassung: Fassung 3 am 24.10.2024 … 28.06.2025, Fassung 4 am 24.06.2025 …
+  02.07.2025, Fassung 6 am 28.10.2026 … 11.12.2026. Derselbe Bauplan (`1 auf 2 Wege.sbpcfg`) ist im
+  älteren Ordner 96 B (Fassung 3) und im neueren 101 B (Fassung 6) – Unterschied exakt die fünf
+  Schwanzbytes.
+- **Gruppen- oder Kategorietext steckt in keiner dieser Dateien.** Von 778 Dateien haben 631 eine leere
+  und 147 eine gefüllte Beschreibung; in keiner Beschreibung kommt ein Gruppen-, Kategorie- oder
+  „Unbestimmt“-Text vor (Suchmuster `group|kategori|category|Unbestimmt`, 0 Treffer). Die vier Treffer
+  einer früheren rohen Byte-Suche (`Gleise 2. Stock`, `Up/Down Gleise`) sind Beschreibungstexte der
+  Baupläne, keine Gruppennamen. Damit bleibt die Gruppierung, wie in
+  [blueprint-groups.md](blueprint-groups.md) beschrieben, **allein in der Spielstand-Datei**.
+- 319 Dateinamen kommen in mehr als einem Ordner vor, 133 davon sind über alle Ordner hinweg
+  **bytegleich** – der Sidecar wird je Spielstandsordner geschrieben, nicht global.
+
+Für den Tool folgt daraus: er liest die Sidecars nicht strukturiert, sondern kopiert sie unverändert
+(vergl. den Absatz über `… [Mk6].sbpcfg` weiter oben), und genau deshalb sind Fassung 3, 4 und 6 für
+ihn gleichartig – auch die fünf Schwanzbytes der Fassung 6 bleiben erhalten. Nachgemessen im CLI-Test:
+`4x Mixer Mk6.sbpcfg` 205 Bytes eingehend, `custom.sbpcfg` 205 Bytes ausgehend.
+
 ---
 
 ## 7. FString-Regeln (überall in Kopf und Body)

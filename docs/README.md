@@ -407,8 +407,9 @@ im Projektordner als Problem. Bau-Erzeugnisse (`target\`, `publish\`) stehen in 
   wird auf das Zielmaterial übertragen. Fehlt das Zielmaterial, wird es angehängt. Ist die
   Header-Menge kleiner als die Geometrie erwartet, gibt es eine Warnung und es wird geklemmt
   (Details in [belts-and-costs.md](belts-and-costs.md)).
-- Der Tool prüft **nicht**, ob das Ergebnis im Spiel tatsächlich baubar ist – die Abnahme im Spiel ist
-  bisher nicht erfolgt (siehe [testing.md](testing.md) §5).
+- Der Tool prüft **nicht**, ob das Ergebnis im Spiel tatsächlich baubar ist – er schreibt Dateiformat,
+  kein Baukosten-Gutachten. Die Abnahme am Spiel selbst ist erfolgt: erzeugte Blueprints sind in den
+  Session-Ordner kopiert und im Blueprint-Menü geladen worden (§4.27 in [testing.md](testing.md)).
 
 ---
 
@@ -503,7 +504,8 @@ Dort liegen Paare `<name>.sbp` + `<name>.sbpcfg`. Zum Testen eines vom Tool erze
 4. Prüfen: Bauwerk-Liste, Förderbänder/Aufzüge sichtbar, **Rohre und Rohrpumpen vorhanden** (bei
    `−N` jetzt Mk1), Baumaterial im Baumenü (Mk6-Materialien bzw. Kupferblech/Kunststoff bei Rohren).
 
-> **Noch offene Abnahme:** Blueprints mit umklassifizierten Rohren (`Build_PipelineMK2` →
-> `Build_Pipeline`) werden **ohne** `ClassRedirects` geschrieben. Der Import ins Spiel ist auf diesem
-> Rechner noch nicht geprüft – Details und Restrisiken: [testing.md](testing.md) §5. Dasselbe gilt für
-> das Einspielen einer Gruppierung in einen **echten** Spielstand (Prüfung läuft an Kopien).
+> **Abnahme am Spiel (erfolgt 2026-12-12):** Blueprints mit umklassifizierten Rohren
+> (`Build_PipelineMK2` → `Build_Pipeline` **ohne** `ClassRedirects`) sind so in den Session-Ordner
+> gelegt und im Spiel geladen worden; dasselbe gilt für das Einspielen einer Gruppierung in einen
+> **echten** Spielstand (die Skriptprüfung läuft an Kopien). Protokoll §4.27 in
+> [testing.md](testing.md), offene Restpunkte: [testing.md](testing.md) §5.

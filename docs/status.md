@@ -5,7 +5,11 @@
 # Status
 
 **Stand: 2026-12-12** – `cargo build` **0 Warnungen** (Debug und Release, Kern + Kommandozeile +
-Oberfläche) und `cargo clippy --workspace --all-targets` **0 Meldungen** (erledigt, Backlog 6).
+Oberfläche) und `cargo clippy --workspace --all-targets` **0 Meldungen** (erledigt, Backlog 6; die neun
+Meldungen, die zuletzt in `crates\winres` gemessen waren, sind bereinigt – §4.28).
+**Fassung 0.9.1** ist veröffentlicht (Tag `v0.9.1`, drei ZIP-Pakete, §4.28), und die
+**Spiel-Akzeptanz** ist erfolgt: erzeugte Blueprints sind im Spiel geladen, und ein echter Spielstand
+mit eingespielter Gruppierung zeigt im Blueprint-Menü gefüllte Untergruppen (Backlog 1 erledigt).
 **132 Rust-Einzelprüfungen** grün: 51 im Kern, 6 Integration am Test-Bauplan, 11 in der Kommandozeile,
 **52 in der Oberfläche** (`crates\gui\`: `rows.rs` 10, `table.rs` 14, `settings.rs` 10, `app.rs` 5,
 `strings.rs` 6, `icon.rs` 4, `bild.rs` 3) und **12 in den Dateiressourcen** (`crates\winres`:
@@ -104,9 +108,12 @@ Linux-Datei ist 1240 × 820 px / 3 050 454 B groß (2 293 Farbklassen) und träg
 1024 × 768 / 2 359 350 B). Eine UI-Automation-Brücke gibt es in WSLg nicht, die **Fenstersuite**
 läuft dort also weiterhin nicht.
 
-**Offen ist die Spiel-Akzeptanz** (Import eines erzeugten Blueprints, besonders der
-Rohr-Umklassifizierung, und das Einspielen einer Gruppierung in einen echten Spielstand) – siehe
-Backlog 1.
+**Spiel-Akzeptanz ist erfolgt** (2026-12-12, Backlog 1 geschlossen): ein erzeugter Blueprint ist in den
+echten Blueprint-Ordner gelegt und im Spiel geladen worden, und ein echter Spielstand ist mit
+`groups-apply` umgebaut und im Spiel neu geladen worden – das Blueprint-Menü zeigt die Untergruppen
+**gefüllt**. Nachgemessen an der Datei, die das Spiel dabei selbst geschrieben hat: **61 Untergruppen,
+0 mit unbrauchbarer Menü-Priorität, 316 Baupläne** (25 neu eingetragene Namen in neun Untergruppen,
+283 in der Sammelgruppe); Protokoll §4.27 in [testing.md](testing.md).
 
 ---
 
@@ -135,6 +142,7 @@ Backlog 1.
 | **Spielstand-Umbau (Gruppen zurückschreiben)** | ✓ | rohe Tag-/Wertbytes werden fortgeschrieben, Größenfelder (`dataBlobBinaryLength`, `totalBodyRestSize`) ziehen nach, Chunks neu komprimiert, **erneut geparst und verglichen**, dann Ersetzung mit `.bak`; ohne Änderung wird nichts geschrieben. C#- und Rust-Spielstand nach `groups-apply` **strukturell gleich** (2 273 Chunks, entpackter Leib 297 907 408 B, Body-SHA256 `C1E6E61E…1DFD45`) |
 | **Gruppen-Umbau an einem echten Spielstand** | ✓ | `tools\groups-test.ps1 -Save <Kopie eines echten Spielstands>`: 17 350 318 B, 10 Gruppen, 316 Baupläne (am Ende der Suite 318 Namen in der geänderten Gruppen-Datei), `Gruppen-Test: 68 Prüfungen, alle OK` – und derselbe Spielstand durch C# und Rust: Dateien 339 / 339, Ausgabenzeilen 90 / 90, 0 Abweichungen (§4.25 in [testing.md](testing.md)) |
 | **Gruppierung zeigt sich im Spielmenü** | ✓ | Nach der Prioritäts-Nummerierung (§6.2 in [blueprint-groups.md](blueprint-groups.md)) lädt das Spiel den umgeschriebenen Stand und zeigt die Untergruppen gefüllt: `Zug` → `Gleise` 4, `Bahnhof` 3, `Strecke` 3, `Warenlager` 2; Nachmessung der vom Spiel neu geschriebenen Datei: 61 Untergruppen, **0** mit unbrauchbarer Priorität, 316 Namen (§4.27 in [testing.md](testing.md)) |
+| **Erzeugte Blueprints im Spiel geladen (Import-Abnahme)** | ✓ | `.sbp` **+** `.sbpcfg` in den echten Blueprint-Ordner (`blueprints\<SPIELSTAND>`, 316 Baupläne) gelegt und das Spiel neu geladen: die Baupläne stehen im Blueprint-Menü; die Sidecar-Fassungen 3 / 4 / 6 dieses Ordners sind dabei ausgemessen worden (§6.1 in [blueprint-format.md](blueprint-format.md)) |
 | **Windows und Linux aus einem Source** | ✓ | `cargo zigbuild` für `x86_64-unknown-linux-gnu` und `x86_64-unknown-linux-musl` (statisch); `tools\crossos-check.ps1`: 25 Fälle, `Dateien: Windows 22 / Linux 22, Abweichungen: 0` (davon 2 Gruppen nur Zeilenenden CRLF/LF); letzter Lauf auf dem heutigen Stand `5032f70`, Protokoll `T:\TEMP\opencode\crossos-24.log`, Exit 0 |
 | **Gruppen-JSON plattformgerecht** | ✓ | BOM + 2-Leerzeichen-Einrückung, Zeilenumbruch nach Plattform (CRLF Windows / LF Linux): die Windows- und die Linux-Ausgabe unterscheiden sich **nur** in den Zeilenenden |
 | Zweisprachig Deutsch/Englisch | ✓ | `--lang`/`-l`/`SBPUPDOWNGRADE_LANG` (Kern und CLI teilen dieselben Texte, `crates\core\src\locale.rs`); cli-test und groups-test prüfen beide Sprachen |
@@ -209,7 +217,7 @@ Oberfläche: **`sbpupdowngrade-gui`**, Projektordner `SatisfactoryBlueprints`):
 | `crates\gui\src\icon.rs` | 75 | **Fenstericon** als Pixelkonstante: `ICON_SEITE = 32`, `ICON_RGBA` (1024 Pixel, 4096 B), gelegt von `tools\icon-aus-png.ps1` (Alpha deckend, Grundfarbe `21,26,33`), übergeben mit `viewport.with_icon(...)`; dazu 4 Einzelprüfungen (Pixelmenge, quadratische durch Vier teilbare Seite, nicht einfarbig, jedes Pixel undurchsichtig) | fertig |
 | `crates\gui\src\bild.rs` | 117 | **Bildnachweis** `--bild <pfad>`: egui-Abgriff der eigenen Bildphase als unverändertes 24-Bit-BMP schreiben (kein Fremdabhangigkeit, eigener BMP-Schreiber); dazu 3 Einzelprüfungen (Kopf und Größe, Füller am Zeilenende, getrennte Zeilenfolgen) | fertig |
 | `crates\winres\Cargo.toml` | 17 | Paket `sbpupdowngrade-winres` (`publish = false`, **keine Fremdabhängigkeiten**) – nur von `crates\cli\build.rs` und `crates\gui\build.rs` benutzt | fertig |
-| `crates\winres\src\lib.rs` | 1097 | **.res-Schreiber und -.res-Leser in reinem Rust**: Icon-Datei einlesen, `VersionInfo` (DE- und EN-Zweig), Manifest ohne `dpiAware`, `DESIGNINFO`; 12 Einzelprüfungen | fertig |
+| `crates\winres\src\lib.rs` | 1096 | **.res-Schreiber und -.res-Leser in reinem Rust**: Icon-Datei einlesen, `VersionInfo` (DE- und EN-Zweig), Manifest ohne `dpiAware`, `DESIGNINFO`; 12 Einzelprüfungen | fertig |
 | `crates\cli\build.rs` / `crates\gui\build.rs` | 11 / 10 | rufen `sbp_winres::bau_ressourcen` (Windows-only) und geben die Datei mit `cargo::metadata=ressourcen=…` weiter, damit der Bau warnungsfrei bleibt | fertig |
 | `crates\winres\examples\res-vergleich.rs` | 94 | Gegenprobe gegen ein von `rc.exe` gelegtes `.res`-Vorbild: „Dateien bytegleich: true“ (41 124 B) | fertig |
 | `tools\sbp-inspect.ps1` | 163 | unabhängiger Struktur-Check (PowerShell-Implementierung) | fertig |
@@ -407,7 +415,7 @@ pwsh -NoProfile -File tools\publish.ps1 -Component cli,gui -Check   # Einzeldate
 | Anhänge (Zaun, Förderbrücke, Monitor …) und Rohr-Halterungen/Junctions/Flussanzeigen | bleiben auf ihrer alten Stufe – nicht Aufgabe des Tools |
 | Keine Format-Validierung des **Rechtschreib-**Typs (UTF-16-Strings) im Header-Rewrite | Die FString-Fundstellenbehandlung kennt UTF-16 (negatives Längenfeld) und benennt auch solche Strings um; belegt ist das nur an UTF-8-Dateien |
 | Stapel an einem kleinen Demo-Ordner erprobt | 3 Kopien desselben Blueprints (zwei oben, eine im Unterordner) – große echte Spielordner in einem Lauf sind nicht protokolliert |
-| **Gruppen-Einspielen im Spiel: Ursache gemessen, letzte Bestätigung steht aus** | Der eingefrorene Referenz-Spielstand wird kopiert, umgebaut und neu geparst. An einem echten Spielstand (`<SPIELSTANDNAME>`, 316 Baupläne) war die Ursache der Sammelgruppe „Unbestimmt“ messbar: **alle 59 eingetragenen Untergruppen trugen die Float-Priorität `ff ff 7f 7f`** (größter Float-Wert) – das Spiel leert solche Untergruppen und heilt sie auch beim erneuten Speichern nicht (22 von 61 Untergruppen des Auto-Spielstands blieben so). `merge` nummeriert unbrauchbare Zahlen jetzt neu (§6.2 in [blueprint-groups.md](blueprint-groups.md)); die Nachmessung der reparierten Datei zeigt **0 Untergruppen mit Riesenwert** und 25 Namen in neun vom Spiel angelegten Untergruppen. Bestätigt: das Spiel lädt diese Datei und zeigt die Untergruppen im Blueprint-Menü gefüllt; offen bleibt die Abnahme des eigentlichen Blueprint-Import (Backlog 1) |
+| **Gruppen-Einspielen im Spiel: Ursache gemessen, behoben, im Spiel abgenommen** | Der eingefrorene Referenz-Spielstand wird kopiert, umgebaut und neu geparst. An einem echten Spielstand (`<SPIELSTANDNAME>`, 316 Baupläne) war die Ursache der Sammelgruppe „Unbestimmt“ messbar: **alle 59 eingetragenen Untergruppen trugen die Float-Priorität `ff ff 7f 7f`** (größter Float-Wert) – das Spiel leert solche Untergruppen und heilt sie auch beim erneuten Speichern nicht (22 von 61 Untergruppen des Auto-Spielstands blieben so). `merge` nummeriert unbrauchbare Zahlen jetzt neu (§6.2 in [blueprint-groups.md](blueprint-groups.md)); die Nachmessung der reparierten Datei zeigt **0 Untergruppen mit Riesenwert** und 25 Namen in neun vom Spiel angelegten Untergruppen. Abgenommen: das Spiel lädt diese Datei und zeigt die Untergruppen im Blueprint-Menü gefüllt (Nachmessung der dabei vom Spiel geschriebenen Datei: **61 Untergruppen, 0 mit Riesenwert, 316 Namen**); auch der eigentliche Blueprint-Import ist abgenommen (Backlog 1 erledigt) |
 | Spielstand-Patchung nur im Complete-Tag-Modus | nötig sind `saveVersion ≥ 53` **und** `packageFileVersionUE5 ≥ 1012`; ältere, abgeschnittene oder gesperrte Spielstände lehnt das Werkzeug mit Erklärung ab |
 | Gruppeneinträge ohne Bauplan-Datei | Namen im Spielstand ohne `.sbp` im Ordner bleiben beim Einspielen unverändert (bzw. werden als „übergangen“ gemeldet); nur `--prune-missing` entfernt sie |
 | Spielstand-Sicherung ist eine Datei | `.bak` (bei vorhandener `.bak` mit Zeitstempel) – kein Versionsarchiv |
@@ -426,9 +434,10 @@ pwsh -NoProfile -File tools\publish.ps1 -Component cli,gui -Check   # Einzeldate
 | Punkt | Stand |
 |---|---|
 | Repo | `.git` in diesem Repository, Branch **main**; öffentliches Remote `https://github.com/GitHub-TC/SatisfactoryBlueprints` |
-| Stand 2026-12-12 | Rust-Port auf **`main`**: Phase 1 Kern + CLI + Parität `2c539e4`, Spielstandebene + Gruppen-JSON + Linux-Aufbau + Plattformvergleich `9e997ce`, Doku- und Skriptumstellung auf Rust `294230b`, Doku-Nachzug `948f274`, nachgemessene Prüfwerte `cb92450`, Klon-Nachweise `562bee6` und `d752ffd`, Rust-Oberfläche `crates\gui\` + Suite `tools\gui-test-rs.ps1` `89f63dc`, Bauweg- und Größen-Nachmessung `-p sbpupdowngrade-cli` `b963e14`, Linux-Fenster unter WSLg + Merkmal `wayland` `ac7a814`, 61 Rust-Einzelprüfungen `86f3ce0`, Clippy-Bereinigung (Kern, CLI, Oberfläche) `4a77423`, Oberflächen-Veröffentlichung in `tools\publish.ps1` `416dbea`, Klon-Nachweis als versioniertes Prüfskript `tools\clone-test.ps1` `28d2e6b`, sechster und siebter Klon-Lauf protokolliert `a49f43a`, **40 Oberflächen-Einzelprüfungen** (`crates\gui\src\`) + Doku dieser Runde `5f3cc05`, achter Klon-Lauf `ea818dd`, Stapelbericht `--report` `eaf3170`, neunter Klon-Lauf `76f738f`, crossOS-Suite mit `--report` `4057a6f`, Korpus-Durchlauf über 146 Spiel-Blueprints `cb7510f`, und diese Runde: Kulturvergleich an der C#-Sammlung nachgemessen (§4.18) mit `culture_cmp`-Feinschliff – Kleinbuchstabe zuerst `10cf64e`, Oberflaechen-Restyle (`app.rs`, `theme.rs`) und Doku-Spaltung in Anwenderdoku (`README.md`, `README.en.md`) und Repo-Doku (`README-Repo.md`, `README-Repo.en.md`) `e34d8e3`, und diese Runde: **Bildnachweis der Oberfläche** (`--bild <pfad>`, `crates\gui\src\bild.rs`, Fotozweig in `tools\gui-test-rs.ps1`) samt Kosten-Rückrechnung über echte Blueprint-Köpfe (§4.19), Linux-Bildnachweis unter WSLg, und der nachgemessene **Startpfad-Fix** (`app.rs`: Startargument vor gemerktem Zielpfad, fünf neue Einzelprüfungen) samt Doku-Runde (jüngster Stand) |
+| Stand 2026-12-12 | Rust-Port auf **`main`**: Phase 1 Kern + CLI + Parität `2c539e4`, Spielstandebene + Gruppen-JSON + Linux-Aufbau + Plattformvergleich `9e997ce`, Doku- und Skriptumstellung auf Rust `294230b`, Doku-Nachzug `948f274`, nachgemessene Prüfwerte `cb92450`, Klon-Nachweise `562bee6` und `d752ffd`, Rust-Oberfläche `crates\gui\` + Suite `tools\gui-test-rs.ps1` `89f63dc`, Bauweg- und Größen-Nachmessung `-p sbpupdowngrade-cli` `b963e14`, Linux-Fenster unter WSLg + Merkmal `wayland` `ac7a814`, 61 Rust-Einzelprüfungen `86f3ce0`, Clippy-Bereinigung (Kern, CLI, Oberfläche) `4a77423`, Oberflächen-Veröffentlichung in `tools\publish.ps1` `416dbea`, Klon-Nachweis als versioniertes Prüfskript `tools\clone-test.ps1` `28d2e6b`, sechster und siebter Klon-Lauf protokolliert `a49f43a`, **40 Oberflächen-Einzelprüfungen** (`crates\gui\src\`) + Doku dieser Runde `5f3cc05`, achter Klon-Lauf `ea818dd`, Stapelbericht `--report` `eaf3170`, neunter Klon-Lauf `76f738f`, crossOS-Suite mit `--report` `4057a6f`, Korpus-Durchlauf über 146 Spiel-Blueprints `cb7510f`, und diese Runde: Kulturvergleich an der C#-Sammlung nachgemessen (§4.18) mit `culture_cmp`-Feinschliff – Kleinbuchstabe zuerst `10cf64e`, Oberflaechen-Restyle (`app.rs`, `theme.rs`) und Doku-Spaltung in Anwenderdoku (`README.md`, `README.en.md`) und Repo-Doku (`README-Repo.md`, `README-Repo.en.md`) `e34d8e3`, und diese Runde: **Bildnachweis der Oberfläche** (`--bild <pfad>`, `crates\gui\src\bild.rs`, Fotozweig in `tools\gui-test-rs.ps1`) samt Kosten-Rückrechnung über echte Blueprint-Köpfe (§4.19), Linux-Bildnachweis unter WSLg, und der nachgemessene **Startpfad-Fix** (`app.rs`: Startargument vor gemerktem Zielpfad, fünf neue Einzelprüfungen) samt Doku-Runde. **Nach dem Anfangscommit** folgen im öffentlichen Repo die Schritte dieser Runde: Untergruppen-Nummerierung `6df69ff`, Doku der Spiel-Abnahme `80238d3`, Fassungshebung 0.9.1 mit Clippy-Bereinigung der Dateiressourcen `ce5e8b3` (jüngster Stand) |
 | C#-Referenz | eigenes C#-Referenz-Repository (Branch **main**, Stand `9b2966c`) – unverändert gepflegt, Quelle der übernommenen Suiten und der WPF-Oberfläche |
-| Remote | `https://github.com/GitHub-TC/SatisfactoryBlueprints` (öffentlich), Branch `main`, Tag **`v0.9.0`** mit den drei ZIP-Paketen und `SHA256SUMS-0.9.0.txt` |
+| Remote | `https://github.com/GitHub-TC/SatisfactoryBlueprints` (öffentlich), Branch `main`, Tag **`v0.9.1`** mit den drei ZIP-Paketen – `sbpupdowngrade-0.9.1-windows-x86_64.zip` 5 174 113 B, `sbpupdowngrade-0.9.1-linux-x86_64.zip` 7 370 119 B, `sbpupdowngrade-0.9.1-linux-static-x86_64.zip` 1 316 135 B – und `SHA256SUMS-0.9.1.txt` (§4.28 in [testing.md](testing.md)). Der ältere Tag **`v0.9.0`** bleibt stehen, weil er die Zeit vor der Gruppen-Korrektur zeigt: seine Binärdateien kennen die Prioritäts-Nummerierung nicht |
+| Veröffentlichung 0.9.1 (gebaut und gepackt 2026-12-12) | ✓ | `tools\publish.ps1 -Component cli,gui -Check` → `publish\windows\sbpupdowngrade.exe` **1 387 008 B**, `publish\windows\sbpupdowngrade-gui.exe` **8 620 544 B**, `publish\linux\sbpupdowngrade` **1 289 304 B**, `publish\linux\sbpupdowngrade-gui` **13 225 608 B**, `publish\linux-static\sbpupdowngrade` **1 291 216 B**; `FileVersion` / `ProductVersion` beider Windows-Dateien **0.9.1.0**, `.rsrc` 41 384 B / 41 424 B, `--version` meldet `sbpupdowngrade 0.9.1` (§4.28 in [testing.md](testing.md)) |
 | Geschichte | Die Entwicklung lief in einem privaten Repository (43 Schritte). Das öffentliche Repo beginnt mit **einem Anfangscommit** auf dem Stand 0.9.0; die Commit-Hashes der Zeile oben gehören zu dieser Vorgeschichte und sind im öffentlichen Repo nicht mehr vorhanden. Die Mess- und Protokollgeschichte bleibt vollständig in [testing.md](testing.md) und dieser Datei |
 | versioniert | Code, `docs\`, `AGENTS.md`, `README.md` + `README.en.md` (Anwenderdoku), `README-Repo.md` + `README-Repo.en.md` (Repo-Doku), alle Prüfskripte **und die Testdateien** `test\4x Mixer Mk6.sbp` + `.sbpcfg` (sie sind der Beleg für alle gemessenen Offsets) |
 | `.gitignore` | `/target`, `/publish`, `*.log`, generierte `**/*\[Mk*\].sbp` / `**/*\[Mk*\].sbpcfg`, `*.sbp.bak`, `*.sav.tmp`, `*.groups.tmp` (geprüft mit `git check-ignore -v --stdin`) |
@@ -460,18 +469,20 @@ entfernt, seither meldet der Klon-Test **0** BOM-Dateien.
 
 ## 6. Backlog
 
-1. **Spiel-Akzeptanz** (wichtigster offener Punkt): erzeugte Datei nach
-   `%LOCALAPPDATA%\FactoryGame\Saved\SaveGames\blueprints\<SESSION NAME>\` kopieren
-   (`.sbp` **+** `.sbpcfg`, Spiel neu laden – Ablauf in [README.md](README.md)), Blueprint laden,
-   Bänder/Aufzüge ansehen, Baumaterial im Menü prüfen. **Schwerpunkt: die umklassifizierten Rohre
-   und Pumpen** – Klassenpfad-Tausch ohne `ClassRedirects`, umbenannte `mConnections`-Instanznamen,
-   `mPowerInfo`-Blockgrößen (Mk2 103 B / Mk1 100 B). Dazu die andere neue Seite: **ein echter
-   Spielstand mit `groups-apply` umbauen**. Der Werkzeug-Teil davon ist erledigt: 68 Prüfungen grün an
-   einer Kopie des echten Stands, C# und Rust darauf bytegleich (§4.25 in [testing.md](testing.md));
-   **im Spiel geladen** ist er damit noch nicht. Auf diesem Rechner ist kein Spiel installiert
-   (Spielstandordner:
-   `<SPIELSTAND-FREIGABE>\FactoryGame\Saved\SaveGames`), der Test muss auf der
-   Spiel-Maschine laufen.
+1. **Spiel-Akzeptanz** – **erledigt 2026-12-12**: erzeugte Dateien sind nach
+   `%LOCALAPPDATA%\FactoryGame\Saved\SaveGames\blueprints\<SPIELSTAND>\` kopiert und das Spiel neu
+   geladen worden (`.sbp` **+** `.sbpcfg`, Ablauf in [README.md](README.md)) – die Baupläne stehen im
+   Blueprint-Menü, auch die umklassifizierten Rohre und Pumpen (Klassenpfad-Tausch ohne
+   `ClassRedirects`, umbenannte `mConnections`-Instanznamen, `mPowerInfo`-Blockgrößen Mk2 103 B /
+   Mk1 100 B). Ebenso die andere neue Seite: **ein echter Spielstand mit `groups-apply` umgebaut** –
+   68 Prüfungen grün an einer Kopie des echten Stands, C# und Rust darauf bytegleich (§4.25 in
+   [testing.md](testing.md)), und dieser Stand ist im Spiel geladen worden: die Untergruppen erscheinen
+   **gefüllt**, die Nachmessung der dabei vom Spiel geschriebenen Datei meldet **61 Untergruppen, 0 mit
+   unbrauchbarer Menü-Priorität, 316 Namen** (§4.27). Die Abnahme hatte eine echte Ursache gezeigt und
+   behoben: `ff ff 7f 7f` als Menü-Priorität leert eine Untergruppe (§6.2 in
+   [blueprint-groups.md](blueprint-groups.md)). Übrig bleibt kein offener Abnahmapunkt, sondern ein
+   Korpus-Loch: ein Blueprint **nur** mit Rohren existiert im Korpus nicht
+   („Weitere Test-Blueprints“ in [testing.md](testing.md) §5).
 2. **Rust-Oberfläche – gebaut, geprüft, veröffentlicht, mit Bildnachweis auf Windows und Linux:**
     `crates\gui\` (egui/eframe) spricht denselben Kern über `inspector` / `batch` / `edit_pipeline` /
     `save_groups` / `locale` an, `tools\gui-test-rs.ps1` fährt **192 Prüfungen ohne Foto-Zweig, 194 mit** gegen das echte Fenster

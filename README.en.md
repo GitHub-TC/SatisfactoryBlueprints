@@ -255,15 +255,16 @@ Frequent cases:
 
 ---
 
-## What has not been verified in the game yet
+## Verified in the game
 
-**Importing into the game** (placing finished `.sbp` in
+**Importing into the game** (placing the finished `.sbp` **and** `.sbpcfg` in
 `%LOCALAPPDATA%\FactoryGame\Saved\SaveGames\blueprints\<SAVEGAME>\` and reloading the game) and
-**writing the grouping into a real savegame** are not verified on the development machine because
-Satisfactory is not installed there: the byte work on a savegame was verified on a copy. The
-**Linux window build** exists as a single file and does paint there – its own capture through
-`--bild <path>` was measured (1024 × 768); what remains open there is driving the window through UI
-automation, because WSL offers no such bridge. Details: [`docs/status.md`](docs/status.md).
+**writing the grouping into a real savegame** are now verified in the game itself: the modified
+savegame loads, and the blueprint menu shows the subgroups **filled** instead of the catch-all group.
+Measured on the file the game wrote while doing that: **61 subgroups, none with an unusable menu
+priority, 316 blueprints** – 25 newly entered names across nine subgroups (`Gleise` 4, `Bahnhof` 3,
+`Strecke` 3, `Warenlager` 2 …), 283 remaining in the catch-all group. Protocols §4.25 and §4.27 in
+[`docs/testing.md`](docs/testing.md), status in [`docs/status.md`](docs/status.md).
 
 ---
 

@@ -314,9 +314,11 @@ wieder absolut gesucht (§2): auch Blueprints in Unterordnern erreichen die Date
   Sammelgruppe gilt nicht mehr als Sammelgruppe – neue Baupläne bekommen dann eine eigene `Neu`-Gruppe.
 * `groups-apply` kann nur Spielstände im **Complete-Tag-Modus** verändern (Satisfactory 1.0-Spielstände;
   Legacy-Spielstände → erklärende Fehlermeldung).
-* Eine Änderung wird **im Spiel selbst** geprüft (Blueprint-Menü): Das Prüfskript vergleicht die Einspielung
-  mit einem unabhängigen Node-Parser (`T:\TEMP\opencode\sfresearch\savtest\verify-save.cjs`), das eigentliche
-  Importieren ins Spiel kann nur am Spiel-PC geschehen.
+* Eine Änderung wird **im Spiel selbst** abgenommen (Blueprint-Menü): Das Prüfskript vergleicht die
+  Einspielung mit einem unabhängigen Node-Parser
+  (`T:\TEMP\opencode\sfresearch\savtest\verify-save.cjs`); das Importieren ins Spiel ist am Spiel-PC
+  gefahren und bestätigt – die Untergruppen erscheinen gefüllt (§6.2, Protokoll §4.27 in
+  [testing.md](testing.md)).
 * Der Spiel-Import war der aufwendigste Punkt: Baupläne landen nur dann in ihrer Untergruppe, wenn deren
   **Menü-Priorität brauchbar** ist (gemessen, §6.2). Das Kernmodul nummeriert unbrauchbare Zahlen deshalb neu.
 * `--prune-missing` weigert sich, wenn im Blueprint-Ordner gar keine `.sbp` liegt (Schutz gegen ein

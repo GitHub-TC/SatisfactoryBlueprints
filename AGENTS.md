@@ -553,12 +553,14 @@ im Projektordner wie in einem frischen Klon, ohne einen Rechnerpfad vorauszusetz
     übernahm. Nachgemessen: `sbpupdowngrade.res` **41 124 B**, `sbpupdowngrade-gui.res` **41 164 B**;
     die CLI-Datei ist gegen ein mit `rc.exe` (SDK 10.0.26100) gelegtes Vorbild **bytegleich**
     (`cargo run -p sbpupdowngrade-winres --example res-vergleich -- …` → „Dateien bytegleich: true").
-    In der fertigen EXE sitzt das als `.rsrc`-Abschnitt (CLI **41 384 B**, Oberfläche **41 424 B**),
-    der Datei-Eigenschaften-Dialog meldet **0.9.0.0** und die deutsche Beschreibung, und das
-    Ablagesymbol kommt aus dem Icon (`ExtractAssociatedIcon` liefert hier 48 × 48). **Ressourcen ändern
-    die Binary:** die Windows-Kommandozeile wuchs von 1 342 976 B auf **1 400 320 B**, die Oberfläche
-    von 8 577 024 B auf **8 620 032 B** – alle früheren Veröffentlichungs-Hashes sind damit hinfällig
-    und müssen neu gemessen werden (§4.10 in `docs\testing.md`).
+    In der fertigen EXE sitzt das als `.rsrc`-Abschnitt (CLI **41 384 B**, Oberfläche **41 424 B**,
+    auf der Platte jeweils 41 472 B), der Datei-Eigenschaften-Dialog meldet **0.9.1.0** und die
+    deutsche Beschreibung, und das Ablagesymbol kommt aus dem Icon (`ExtractAssociatedIcon` liefert
+    hier 48 × 48). **Ressourcen ändern die Binary:** die Windows-Kommandozeile wuchs von 1 342 976 B
+    auf 1 387 008 B, die Oberfläche von 8 577 024 B auf 8 620 544 B – die früheren Läufe meldeten
+    1 400 320 B / 8 620 032 B, weil `flate2`-Merkmale und die `--target`-Angabe beim gemeinsamen Bau
+    anders einigen (Größen der Veröffentlichung 0.9.1) – alle früheren Veröffentlichungs-Hashes sind
+    damit hinfällig und müssen neu gemessen werden (§4.10 und §4.28 in `docs\testing.md`).
 
 45. **Prüfskripte dürfen keinen Rechnerpfad voraussetzen.** Jeder Standardwert der Suiten folgt aus
     `$PSScriptRoot` (Projektordner = eine Ebene über `tools\`); `-Tool`, `-Blueprint`, `-Gui`, `-Cli`,
@@ -659,12 +661,14 @@ pwsh -NoProfile -File tools\docs-check.ps1
     `tools\docs-check.ps1` meldet sie trotzdem). Nach Eingriffen an `.gitattributes` / `.gitignore`
     oder bei neuen versionierten Dateien den Klon-Nachweis `tools\clone-test.ps1` neu fahren
     (Protokoll §9 in `docs\testing.md`).
-18. Spiel-Akzeptanz ist die einzige Ebene, die die Skripte **nicht** abdecken: Blueprint nach
-    `%LOCALAPPDATA%\FactoryGame\Saved\SaveGames\blueprints\<SESSION>\` kopieren, Spiel neu laden
-    (Ablauf: `docs\README.md`). Auf diesem Rechner ist kein Spiel installiert – nur ein
-    Blueprint-Korpus (`<SPIELKORPUS>`, 156 verschiedene Blueprints) liegt dort zum
-    Gegenlesen, und der Gruppen-Rückweg in einen echten Spielstand ist auf der Spiel-Maschine zu
-    prüfen.
+18. Spiel-Akzeptanz ist die einzige Ebene, die die Skripte **nicht** abdecken – sie ist **erledigt**:
+    erzeugter Blueprint nach
+    `%LOCALAPPDATA%\FactoryGame\Saved\SaveGames\blueprints\<SESSION>\` kopiert, Spiel neu geladen, und
+    ein echter Spielstand mit `groups-apply` umgebaut und im Spiel neu geladen (Untergruppen gefüllt,
+    Protokoll §4.27 in `docs\testing.md`). Jede neue Einspielung läuft deshalb wieder über die Suiten
+    (`tools\groups-test.ps1`, Oberfläche `tools\gui-test-rs.ps1`), nicht über das Spiel; echte
+    Spielstände bleiben dabei **unverändert** (geprüft wird an Kopien außerhalb des Repos), und der
+    Blueprint-Korpus (`<SPIELKORPUS>`, 156 verschiedene Blueprints) dient weiterhin nur dem Gegenlesen.
 
 ## Umgebung
 
@@ -710,12 +714,15 @@ pwsh -NoProfile -File tools\docs-check.ps1
   `crossos-<HHmmss>`, `sfresearch\` für die Bogenlängen-Recherche, Kompressionsmessung
   `zprobe\`, Messskripte `probeNN.ps1`, Protokolle `*.txt` – Protokoll-Umleitung immer mit UTF-8 in
   beiden Shell-Ebenen, Fallenpunkt 21).
-- Kein Satisfactory-Install auf diesem Rechner (kein `%LOCALAPPDATA%\FactoryGame`) → Importtests auf
-  der Spiel-Maschine.
+- Satisfactory ist auf diesem Rechner installiert (`%LOCALAPPDATA%\FactoryGame\Saved\SaveGames` mit
+  echten Spielständen und Blueprint-Ordnern). Diese Dateien sind **nur lesend** zu benutzen: geprüft
+  wird an Kopien außerhalb des Repos, die Abnahme im Spiel läuft über die Kopie eines echten Stands
+  (`tools\groups-test.ps1 -Save <Kopie>`, Protokoll §4.25 und §4.27 in `docs\testing.md`).
 - Referenzprojekte: das C#-Original (eigenes Repository; Dokustil: `AGENTS.md` + `docs\`),
   GreyHak `sat_sav_parse` (Format-Referenz).
 - Git-Repo im Projektordner, Branch `main`, **öffentliches Remote**
-  `https://github.com/GitHub-TC/SatisfactoryBlueprints` (Tag `v0.9.0`, Release mit den drei ZIP-Paketen).
+  `https://github.com/GitHub-TC/SatisfactoryBlueprints` (Tag `v0.9.1`, Release mit den drei ZIP-Paketen
+  und `SHA256SUMS-0.9.1.txt`; der ältere Tag `v0.9.0` bleibt als Stand vor der Gruppen-Korrektur).
   Die Entwicklungsgeschichte ist für die Veröffentlichung auf einen Anfangscommit verdichtet; die in
   `docs\status.md` genannten Commit-Hashes gehören zur privaten Vorgeschichte.
   `.gitignore`: `target/`, `publish/`, `*.log`; `.gitattributes`: LF für Text,
