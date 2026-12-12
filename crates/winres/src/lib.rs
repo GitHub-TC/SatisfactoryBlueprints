@@ -621,7 +621,7 @@ pub fn bau_ressourcen(exe_name: &str, beschreibung_de: &str, beschreibung_en: &s
         return;
     }
 
-    let ausgabe = match (|| -> Result<(), WinResError> {
+    match (|| -> Result<(), WinResError> {
         let out_dir = std::env::var("OUT_DIR").map_err(|e| {
             WinResError::new(format!("OUT_DIR fehlt in der Bauumgebung. Ursache: {e}"))
         })?;
@@ -671,8 +671,7 @@ pub fn bau_ressourcen(exe_name: &str, beschreibung_de: &str, beschreibung_en: &s
     })() {
         Ok(()) => {}
         Err(fehler) => panic!("{fehler}"),
-    };
-    let _ = ausgabe;
+    }
 }
 
 /// Zerlegt eine Fassungszahl wie `0.9.0` in die drei Zahlen.
@@ -708,14 +707,14 @@ fn utf16(text: &str) -> Vec<u16> {
 }
 
 fn auf_vier(bytes: &mut Vec<u8>) {
-    while bytes.len() % 4 != 0 {
+    while !bytes.len().is_multiple_of(4) {
         bytes.push(0);
     }
 }
 
 /// Nächste Position, die durch vier teilbar ist.
 pub fn auf_round_up(pos: usize) -> usize {
-    (pos + 3) / 4 * 4
+    pos.div_ceil(4) * 4
 }
 
 fn u16_le(bytes: &[u8], at: usize) -> u16 {
@@ -861,9 +860,9 @@ mod tests {
         assert_eq!(wurzel.wert_lenge as usize, FIX_LAENGE);
         assert_eq!(u32_le(&wurzel.wert, 0), FIX_SIGNATUR);
         assert_eq!(u32_le(&wurzel.wert, 4), 0x0001_0000, "Struktur 1.00");
-        assert_eq!(u32_le(&wurzel.wert, 8), (0u32) << 16 | 9, "Dateifassung oben: 0.9");
+        assert_eq!(u32_le(&wurzel.wert, 8), 0x0000_0009, "Dateifassung oben: 0.9");
         assert_eq!(u32_le(&wurzel.wert, 12), 0, "Dateifassung unten: 0.0");
-        assert_eq!(u32_le(&wurzel.wert, 16), (0u32) << 16 | 9, "Produktfassung oben: 0.9");
+        assert_eq!(u32_le(&wurzel.wert, 16), 0x0000_0009, "Produktfassung oben: 0.9");
         assert_eq!(u32_le(&wurzel.wert, 24), 0x003F, "Flags-Maske");
         assert_eq!(u32_le(&wurzel.wert, 28), 0, "Flags");
         assert_eq!(u32_le(&wurzel.wert, 32), 0x0004_0004, "Windows NT, win32");
@@ -997,7 +996,7 @@ mod tests {
         assert!(plan.contains("asInvoker"));
         assert!(plan.contains("longPathAware"));
         assert!(!plan.ends_with('\0'), "der Ablaufplan trägt keine Abschlussnull");
-        assert_eq!(plan.as_bytes().len(), res_daten(&bytes, RT_MANIFEST, 1).unwrap().len());
+        assert_eq!(plan.len(), res_daten(&bytes, RT_MANIFEST, 1).unwrap().len());
 
         // Ohne Angabe bleibt der Eintrag ganz weg.
         let ohne = res_bytes(&zwei_bilder_ico(), &beispiel(), None).expect(".res geschrieben");
@@ -1025,7 +1024,7 @@ mod tests {
 
         let knoten = version_knoten(&res).expect("Versionsblock gelesen");
         assert_eq!(knoten.schluessel, "VS_VERSION_INFO");
-        assert_eq!(ablaufplan_text(&res).expect("Plan").contains("asInvoker"), true);
+        assert!(ablaufplan_text(&res).expect("Plan").contains("asInvoker"));
     }
 
     #[test]

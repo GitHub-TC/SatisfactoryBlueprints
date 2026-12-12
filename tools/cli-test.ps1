@@ -60,8 +60,8 @@ Case 'unbekannte Option' 2 @($src, '+1', '--quatsch') 'Unbekannte Option'
 Case '-o ohne Dateinamen' 2 @($src, '+1', '-o') 'erwartet einen Dateinamen'
 Case 'ohne Argumente (Hilfe)' 1 @() 'Verwendung:'
 Case '--help' 0 @('--help') 'Verwendung:'
-Case '--version (Fassung)' 0 @('--version') 'sbpupdowngrade 0.9.0'
-Case '-V (Kurzform)' 0 @('-V') 'sbpupdowngrade 0.9.0'
+Case '--version (Fassung)' 0 @('--version') 'sbpupdowngrade 0.9.1'
+Case '-V (Kurzform)' 0 @('-V') 'sbpupdowngrade 0.9.1'
 
 # ---- Sprache -----------------------------------------------------------------
 

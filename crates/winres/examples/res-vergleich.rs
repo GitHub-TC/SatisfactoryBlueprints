@@ -40,8 +40,8 @@ fn main() {
     println!("rc.exe-Datei : {} Byte, {} Einträge", vorbild.len(), vorbild_eintraege.len());
     println!();
     println!(
-        "{:<6} {:>6}  {:<12} {:<6}  {:<12} {:<6}  {}",
-        "Typ", "Name", "eigene Länge", "rc.exe", "eigene Daten", "rc.exe", "Ergebnis"
+        "{:<6} {:>6}  {:<12} {:<6}  {:<12} {:<6}  Ergebnis",
+        "Typ", "Name", "eigene Länge", "rc.exe", "eigene Daten", "rc.exe"
     );
 
     let paare = eigene_eintraege.len().min(vorbild_eintraege.len());

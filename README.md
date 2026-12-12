@@ -53,8 +53,8 @@ im Ordner `publish\` – dieselben Größen:
 | `publish\linux\` | `sbpupdowngrade-gui` | 13 223 688 B (mit dem Merkmal `wayland`; `linux-static` hat bewusst kein Fenster) |
 | `publish\linux-static\` | `sbpupdowngrade` | 1 289 776 B (vollständig statisch; läuft auch ohne Systembibliotheken) |
 
-Die Pakete heißen `sbpupdowngrade-0.9.0-windows-x86_64.zip`, `sbpupdowngrade-0.9.0-linux-x86_64.zip` und
-`sbpupdowngrade-0.9.0-linux-static-x86_64.zip`; die SHA256-Liste `SHA256SUMS-0.9.0.txt` liegt daneben. Jedes
+Die Pakete heißen `sbpupdowngrade-0.9.1-windows-x86_64.zip`, `sbpupdowngrade-0.9.1-linux-x86_64.zip` und
+`sbpupdowngrade-0.9.1-linux-static-x86_64.zip`; die SHA256-Liste `SHA256SUMS-0.9.1.txt` liegt daneben. Jedes
 Paket enthält die Programme, `README.md`, `README.en.md` und die zwei Fenstersfotos.
 
 In jedem dieser Ordner liegt **dieselbe Anwenderdoku** daneben – `README.md`, `README.en.md` und der Ordner

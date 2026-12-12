@@ -2614,7 +2614,7 @@ dependencies = [
 
 [[package]]
 name = "sbpupdowngrade-cli"
-version = "0.9.0"
+version = "0.9.1"
 dependencies = [
  "sbpupdowngrade-core",
  "sbpupdowngrade-winres",
@@ -2622,14 +2622,14 @@ dependencies = [
 
 [[package]]
 name = "sbpupdowngrade-core"
-version = "0.9.0"
+version = "0.9.1"
 dependencies = [
  "flate2",
 ]
 
 [[package]]
 name = "sbpupdowngrade-gui"
-version = "0.9.0"
+version = "0.9.1"
 dependencies = [
  "eframe",
  "egui",
@@ -2641,7 +2641,7 @@ dependencies = [
 
 [[package]]
 name = "sbpupdowngrade-winres"
-version = "0.9.0"
+version = "0.9.1"
 
 [[package]]
 name = "scoped-tls"
