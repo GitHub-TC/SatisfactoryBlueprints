@@ -2347,7 +2347,17 @@ unverändert gegenüber dem vorherigen Lauf, weil seitdem keine Quelle geändert
 Gruppen-Suite (68 Prüfungen) sowie der Doku-Check sind im Klon grün (`ERGEBNIS: Klon-Nachweis OK`),
 und der sechzehnte Lauf meldet auf `0947bcb` dieselben Zahlen (CLI 1 358 336 B, Oberfläche 8 578 560 B).
 
-**Nachgemessen: die Klon-Größen sind nicht die Veröffentlichungs-Größen, und woran das liegt.** Der
+**Siebzehnter Klon-Lauf – auf dem Veröffentlichungs-Commit `2e1e407` (Tag `v0.9.1`)** (Protokoll
+`T:\TEMP\opencode\yx\clone-test-091.log`, 2026-12-12): geklont wurde genau der Stand, dessen
+`README.md` / `README.en.md` in die drei 0.9.1-Pakete gepackt wurden. Klon auf demselben Commit,
+**70** Textdateien, **0** CRLF-Zeilen, **0** BOM, beide Test-Blueprints **SHA256-gleich**
+(49 618 B / 205 B), `.gitattributes` stuft sie als `binary` ein; Bau des ganzen Workspace ohne
+Warnungen → Kommandozeile **1 402 368 B**, Oberfläche **8 622 592 B**; Rundlauf-, CLI-, Gruppen-Suite
+(68 Prüfungen) und Doku-Check im Klon grün: `ERGEBNIS: Klon-Nachweis OK`, Exit 0. Die Klon-Zahlen
+liegen damit wieder über den veröffentlichten Größen (1 387 008 B / 8 620 544 B, §4.28) – derselbe
+Grund wie in der Gegenprobe oben: der Klon baut den ganzen Workspace ohne `--target`, die
+publish-Route jedes Bauteil allein damit.
+
 Klon-Nachweis baut den **ganzen Workspace auf einmal und ohne `--target`** (`cargo build --release`,
 Ausgabe in `target\release\`); `tools\publish.ps1` baut **jedes Bauteil allein und mit `--target
 x86_64-pc-windows-msvc`** (Ausgabe in `target\x86_64-pc-windows-msvc\release\`). In demselben Klon von
