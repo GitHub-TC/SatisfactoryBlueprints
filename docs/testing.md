@@ -1788,6 +1788,14 @@ Die drei Release-Pakete dieses Standes (SHA256, wie sie der Release trägt):
 36fc63065ff6e3857262600040328c8bcc298b7317bad1ec2fe361614759fe7b  sbpupdowngrade-0.9.0-linux-static-x86_64.zip 1 315 244 B
 ```
 
+**Veröffentlichung und Frischklon von github.com (2026-12-12).** Repository `GitHub-TC/SatisfactoryBlueprints`,
+Branch `main`, Tag `v0.9.0` mit den vier Assets oben. Ein frischer Klon von der öffentlichen Adresse:
+82 versionierte Dateien (darunter `test\4x Mixer Mk6.sbp` und `test\4x Mixer Mk6.sbpcfg`),
+`cargo build --release -p sbpupdowngrade-cli` **warnungsfrei** in 16,4 s, `cargo test --workspace`
+**129 bestanden / 0 failed** (11 + 48 + 6 + 52 + 12). Die aus dem Klon gebaute Kommandozeile meldet auf dem
+Test-Bauplan `4x Mixer Mk6.sbp: 803 Objekte, Body 764 919 Bytes` und `sbpupdowngrade 0.9.0` (`--version`, Exit 0).
+67 geprüfte Textdateien des Klons: **0** CR-Zeilen, **0** BOM-Dateien (`git ls-files --eol` meldet keine `crlf`).
+
 ---
 
 ## 5. Noch nicht geprüft (bewusste Lücken)
