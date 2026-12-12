@@ -249,6 +249,37 @@ Jeder Schritt steckt im Kernmodul als eigene öffentliche Funktion: `tree_from_s
 nachbauen und einzelne Felder mit von Spiel geschriebenen Gruppen vergleichen (siehe
 [status.md](status.md), offener Punkt „Spiel-Import“).
 
+### 6.2 Welche Untergruppen das Spiel wirklich annimmt (gemessen)
+
+An einem echten Spielstand (`<SPIELSTANDNAME>`, 316 Baupläne im Ordner `TestX`) war der Grund dafür
+gemessen, dass eingetragene Baupläne im Menü unter **Unbestimmt** landeten:
+
+| Fassung | Untergruppen | davon mit Priorität `ff ff 7f 7f` | Namen davon |
+|---|---|---|---|
+| Spielstand vor der Einspielung | 1 | 1 | 0 |
+| nach `groups-apply` (damalige Fassung) | 59 | **59** | **316** |
+| derselbe Spielstand nach dem Neuladen im Spiel | 59 | 59 | 316 (alle in „Unbestimmt“) |
+| späterer Auto-Spielstand des Spiels | 61 | 22 | 0 (die kaputten Untergruppen sind leer) |
+| Auto-Spielstand nach der Einspielung mit Nummerierung | 61 | **0** | 25 in neun Untergruppen |
+| Spielstand `<SPIELSTAND-FREIGABE>` (nur vom Spiel geschrieben) | 19 | 0 | 9 |
+| Referenz-Spielstand `sample.sav` (Prüfsummen-Läufe) | 26 | 0 | 147 |
+
+* `menuPriority` ist ein Float. `ff ff 7f 7f` ist der **größte darstellbare Wert**
+  (3,4 · 10³⁸) – er entsteht, wenn die Vorlage einer Undefined-Kategorie ein ungeordnetes Feld mitbringt.
+* **Das Spiel ordnet neu, aber heilt nichts:** Beim Speichern bekommt jede Gruppe die Reihe 0.0, 1.0, 2.0 …
+  und jede Untergruppe innerhalb ihrer Gruppe 0.0, 1.0, 2.0 … Eine Gruppenpriorität `ff ff 7f 7f` wurde dabei
+  auf 0.0 gesetzt, die 22 Untergruppen-Prioritäten `ff ff 7f 7f` blieben über mehrere Speicherungen unverändert.
+* Der entscheidende Vergleich im selben Spielstand: eine Untergruppe mit Priorität 0.0 behielt ihre Baupläne,
+  eine Untergruppe mit `ff ff 7f 7f` verlor sie an „Unbestimmt“ – `lastEditedBy` (beide `00 ff ff ff ff`)
+  und das Gruppenicon sind dazu gleich.
+* Antwort des Kernmoduls: `merge` ruft am Ende `nummeriere_prioritaeten` auf. Neu angelegte Gruppen und
+  Untergruppen erhalten die nächste freie Stelle derselben Liste, bestehende Einträge mit unbrauchbarer Zahl
+  (`plausible_prioritaet`, Messbereich 0.0 … 12.0, Grenze 100 000) erhalten die Listenstelle – genau so
+  nummeriert das Spiel selbst. **Eine Liste ohne Befund wird nicht angefasst**, bleibt also Byte für Byte gleich
+  (die Byte-Identität des geschriebenen Arrays gegen den vom Spiel geschriebenen Spielstand bleibt erhalten).
+  Der Bericht meldet das als „N Prioritäten neu nummeriert“ / „N menu priorities renumbered“,
+  drei Prüfungen im Kernmodul (`save_groups::tests`) decken Nummerierung, Unversehrtheit und Einspielung ab.
+
 ---
 
 ## 7. Umbenennen bei der Umwandlung
@@ -282,6 +313,8 @@ wieder absolut gesucht (§2): auch Blueprints in Unterordnern erreichen die Date
 * Eine Änderung wird **im Spiel selbst** geprüft (Blueprint-Menü): Das Prüfskript vergleicht die Einspielung
   mit einem unabhängigen Node-Parser (`T:\TEMP\opencode\sfresearch\savtest\verify-save.cjs`), das eigentliche
   Importieren ins Spiel kann nur am Spiel-PC geschehen.
+* Der Spiel-Import war der aufwendigste Punkt: Baupläne landen nur dann in ihrer Untergruppe, wenn deren
+  **Menü-Priorität brauchbar** ist (gemessen, §6.2). Das Kernmodul nummeriert unbrauchbare Zahlen deshalb neu.
 * `--prune-missing` weigert sich, wenn im Blueprint-Ordner gar keine `.sbp` liegt (Schutz gegen ein
   versehentlich leeres Zielverzeichnis).
 

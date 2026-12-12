@@ -43,7 +43,7 @@ Die vollständige Suite (alle Läufe Exit 0, Protokolle als `T:\TEMP\opencode\<n
 | `tools\groups-test.ps1` | `Gruppen-Test: 68 Prüfungen, alle OK` | Gruppierung holen / einsortieren / einsetzen an einer **Kopie** des Referenzspielstands – derselbe Ablauf einmal an einer Kopie eines **echten** Spielstands (§4.25), Gegenerweis gegen den Node-Parser |
 | `tools\crossos-check.ps1` | `Vergleich: Windows und Linux gleich` | 25 Fälle, zwei Phasen; Dateien 22 / 22, Abweichungen 0 |
 | `parity-check.ps1` (letzter Stand, außerhalb des Repos) | `Vergleich: Rust und C# gleich` | 4 Suiten, je Suite 0 Abweichungen |
-| `cargo test --workspace` | `129 bestanden`, `0 failed` | Rust-Einzelfunktionstests: 48 Kern-Bibliothek, 6 Integration am Test-Blueprint, 11 CLI, **52 Oberfläche**, **12 Dateiressourcen** (§4.15, §4.26) |
+| `cargo test --workspace` | `132 bestanden`, `0 failed` | Rust-Einzelfunktionstests: 51 Kern-Bibliothek, 6 Integration am Test-Blueprint, 11 CLI, **52 Oberfläche**, **12 Dateiressourcen** (§4.15, §4.26) |
 | `tools\publish.ps1 -Check` | `ERGEBNIS: Einzeldateien gelegt` | Windows + Linux + Linux statisch; `-Component cli,gui` zusätzlich die Oberfläche; Hilfedurchlauf nur bei der Kommandozeile (Linux über WSL) |
 | `tools\docs-check.ps1` | `ERGEBNIS: Doku-Prüfung OK` | Banner, Stand, Dateimap, Index, Links, Artefakte |
 | `gui-test.ps1` (**C#-Suite**, außerhalb des Repos) | `Oberflächen-Test: alle Fälle OK (Prüfungen: 119)` | 119 Prüfungen der **C#-WPF-Oberfläche** – historischer Maßstab der Rust-Oberfläche (§4.12) |
@@ -1796,6 +1796,46 @@ Branch `main`, Tag `v0.9.0` mit den vier Assets oben. Ein frischer Klon von der 
 Test-Bauplan `4x Mixer Mk6.sbp: 803 Objekte, Body 764 919 Bytes` und `sbpupdowngrade 0.9.0` (`--version`, Exit 0).
 67 geprüfte Textdateien des Klons: **0** CR-Zeilen, **0** BOM-Dateien (`git ls-files --eol` meldet keine `crlf`).
 
+### 4.27 Menü-Priorität der Untergruppen: die Ursache der Sammelgruppe (gemessen 2026-12-12, gefixt)
+
+Gemessen an einer Kopie des echten Spielstands `<SPIELSTANDNAME>` (316 Baupläne im Ordner `TestX`) und an
+einem nur vom Spiel geschriebenen Stand (`<SPIELSTAND-FREIGABE>`). Ausgelesen wird das Feld `menuPriority`
+jeder Untergruppe von `mBlueprintCategoryRecords` nach demselben Weg wie das Kernmodul
+(entschlüsselter Leib → BlueprintSubsystem → Eigenschaft).
+
+| Fassung der Datei | Untergruppen | Priorität `ff ff 7f 7f` | Namen davon |
+|---|---|---|---|
+| Spielstand vor der Einspielung | 1 | 1 | 0 |
+| nach `groups-apply` (Fassung 0.9.0) | 59 | 59 | 316 |
+| dieselbe Datei nach dem Neuladen im Spiel | 59 | 59 | 316, alle in „Unbestimmt“ |
+| Auto-Spielstand des Spiels danach | 61 | 22 | 0 (die 22 sind leer) |
+| Einspielung mit neuer Nummerierung | 61 | **0** | 25 in neun Untergruppen |
+| `<SPIELSTAND-FREIGABE>` (nur vom Spiel geschrieben) | 19 | 0 | 9 |
+| eingefrorener Referenz-Spielstand `sample.sav` | 26 | 0 | 147 |
+
+Zwei Untergruppen derselben Datei unterscheiden eindeutig: `Testuntergruppe 2` (Priorität `00 00 00 00`,
+`lastEditedBy 00 ff ff ff ff`) behielt 3 Baupläne, `Gleise` (Priorität `ff ff 7f 7f`, dasselbe
+`lastEditedBy`) verlor seine 2 an „Unbestimmt“. Die Gruppenpriorität derselben Datei wurde vom Spiel beim
+Speichern von `ff ff 7f 7f` auf 0.0 gesetzt, die 22 Untergruppenwerte blieben über mehrere Speicherungen
+unverändert – das Spiel heilt Untergruppen nicht, es leert sie nur.
+
+Nach dem Fix (`nummeriere_prioritaeten` am Ende von `merge`) läuft dieselbe Einspielung mit
+`25 eingetragen, 0 entfernt, 25 verschoben, 316 unverändert, 22 Prioritäten neu nummeriert`;
+die Nachmessung der geschriebenen Datei meldet **0** Untergruppen mit Riesenwert, 61 Untergruppen und
+316 Namen. Die Prüfung der drei Zielgruppen vor dem Einspielen (`Gleise` 4, `Testuntergruppe` 5,
+`Testuntergruppe 2` 3, 283 in der Sammelgruppe) ist dokumentiert; ob das **Spiel** diese Datei im
+Blueprint-Menü zeigt, steht noch aus.
+
+Suite-Läufe nach dem Fix (Stand dieser Runde):
+
+```
+cargo test --workspace          132 bestanden, 0 failed   (51 Kern · 6 Integration · 11 CLI · 52 Oberfläche · 12 Dateiressourcen)
+tools\groups-test.ps1           Gruppen-Test: 68 Prüfungen, alle OK
+tools\roundtrip-test.ps1        Rundlauf-Test: alle Fälle OK
+tools\cli-test.ps1              CLI-Test: alle Fälle OK
+tools\docs-check.ps1            ERGEBNIS: Doku-Prüfung OK
+```
+
 ---
 
 ## 5. Noch nicht geprüft (bewusste Lücken)
@@ -1808,7 +1848,7 @@ Test-Bauplan `4x Mixer Mk6.sbp: 803 Objekte, Body 764 919 Bytes` und `sbpupdowng
 - **Gruppierung in einen echten Spielstand einspielen** – **der Werkzeug-Teil ist erledigt**: die
   Byte-Arbeit am Spielstand (`groups-apply`) ist an **Kopien** des eingefrorenen Referenzspielstands geprüft
   (§4.8) und am **echten** SaveGames-Stand des Spiels nachgefahren – 68 Prüfungen grün, C# und Rust darauf
-  bytegleich (§4.25). Was damit nicht bewiesen ist, bleibt die Abnahme im **Spiel**: ob es die
+  bytegleich (§4.25). Die erste Abnahme im Spiel hat eine Ursache gezeigt und behoben: Untergruppen mit der Float-Priorität `ff ff 7f 7f` leert das Spiel in die Sammelgruppe „Unbestimmt“ (§4.27), das Kernmodul nummeriert solche Zahlen jetzt neu. Was damit nicht bewiesen ist, bleibt die Abnahme im **Spiel**: ob es die
   umgeschriebene Blueprint-Ordnerstruktur lädt. Dafür muss der geänderte Stand in den echten SaveGames-Ordner
   (freigegeben: `<SPIELSTAND-FREIGABE>\FactoryGame\Saved\SaveGames`) und dort
   gestartet werden. Auf diesem Rechner ist kein Spiel installiert.

@@ -74,7 +74,7 @@ target\release\sbpupdowngrade-gui.exe "T:\Pfad\zu\Blueprints"   # natives Fenste
 cargo run -p sbpupdowngrade-cli --release -- "test\4x Mixer Mk6.sbp" '+2'
 cargo test -p sbpupdowngrade-core -p sbpupdowngrade-cli   # 65 Einzelprüfungen (48 Kern, 6 Integration, 11 CLI)
 cargo test -p sbpupdowngrade-gui                         # 52 Einzelprüfungen der Oberfläche
-cargo test --workspace                                   # zusammen 129 Prüfungen
+cargo test --workspace                                   # zusammen 132 Prüfungen
 cargo clippy --workspace --all-targets                    # Stilprüfung: 0 Meldungen
 
 # Linux-Fassungen der Kommandozeile (braucht cargo-zigbuild + zig)
@@ -139,7 +139,7 @@ Komma also auch bei `--lang en` stehen, genau wie in der C#-Fassung. Für Fehler
 ```powershell
 cargo test -p sbpupdowngrade-core -p sbpupdowngrade-cli   # 65 Rust-Einzelprüfungen: 48 Kern, 6 Integration, 11 CLI
 cargo test -p sbpupdowngrade-gui                         # 52 Rust-Einzelprüfungen der Oberfläche
-cargo test --workspace                                   # zusammen 129 Prüfungen, 0 Fehler
+cargo test --workspace                                   # zusammen 132 Prüfungen, 0 Fehler
 cargo clippy --workspace --all-targets      # Stilprüfung: 0 Meldungen
 pwsh -NoProfile -File tools\roundtrip-test.ps1   # −N/+N-Rundlauf: Body muss byte-identisch sein
 pwsh -NoProfile -File tools\cli-test.ps1         # CLI-Fälle inkl. Fehlerfälle und Sprache

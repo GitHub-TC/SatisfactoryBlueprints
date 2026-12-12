@@ -1032,6 +1032,10 @@ pub struct GroupChangeReport {
     /// Ein Teil der übersprungenen Namen (für die Rückmeldung).
     pub skipped_names: Vec<String>,
 
+    /// Gruppen und Untergruppen, deren Menü-Priorität neu nummeriert wurde (das Spiel ignoriert
+    /// Untergruppen mit unbrauchbarer Priorität und legt ihre Baupläne in die Sammelgruppe).
+    pub priority_fixes: i32,
+
     pub body_delta: i32,
 
     /// Spielstand, der am Ende die Gruppen enthält (bei -o die neue Datei).
@@ -1048,6 +1052,7 @@ impl GroupChangeReport {
             || self.moved > 0
             || self.new_categories > 0
             || self.new_sub_categories > 0
+            || self.priority_fixes > 0
     }
 
     pub fn summary(&self) -> String {
@@ -1078,14 +1083,23 @@ impl GroupChangeReport {
             String::new()
         };
 
+        let prioritaeten = if self.priority_fixes > 0 {
+            t(
+                &format!(", {} Prioritäten neu nummeriert", self.priority_fixes),
+                &format!(", {} menu priorities renumbered", self.priority_fixes),
+            )
+        } else {
+            String::new()
+        };
+
         t(
             &format!(
-                "{} eingetragen, {} entfernt, {} verschoben, {} unverändert{}{}{}",
-                self.added, self.removed, self.moved, self.kept, new_groups, new_subs, skipped
+                "{} eingetragen, {} entfernt, {} verschoben, {} unverändert{}{}{}{}",
+                self.added, self.removed, self.moved, self.kept, new_groups, new_subs, skipped, prioritaeten
             ),
             &format!(
-                "{} added, {} removed, {} moved, {} unchanged{}{}{}",
-                self.added, self.removed, self.moved, self.kept, new_groups, new_subs, skipped
+                "{} added, {} removed, {} moved, {} unchanged{}{}{}{}",
+                self.added, self.removed, self.moved, self.kept, new_groups, new_subs, skipped, prioritaeten
             ),
         )
     }
@@ -1471,6 +1485,11 @@ pub fn merge(
         }
     }
 
+    // Das Spiel wirft Baupläne aus Untergruppen, deren Menü-Priorität unbrauchbar ist (größter
+    // Float-Wert): jede neu angelegte Gruppe/Untergruppe und jede unbrauchbare Zahl bekommt deshalb
+    // eine eigene Stelle in der Reihenfolge des Baums.
+    let (renumbered_groups, renumbered_subs) = nummeriere_prioritaeten(tree);
+
     let mut kept_total = 0;
     let mut new_subs = 0;
 
@@ -1497,8 +1516,71 @@ pub fn merge(
         new_sub_categories: new_subs,
         skipped: skipped.len() as i32,
         skipped_names: skipped,
+        priority_fixes: renumbered_groups + renumbered_subs,
         ..Default::default()
     })
+}
+
+/// Obergrenze einer brauchbaren Menü-Priorität: das Spiel rechnet mit kleinen Stellen (gemessen
+/// 0.0 bis 12.0). Der größte Float-Wert (3,4 · 10^38, Bytes `ff ff 7f 7f`) entsteht, wenn das
+/// Gerüst einer Vorlage mit ungeordnetem Feldwert übernommen wird.
+const PLAUSIBLE_PRIORITY_MAX: f64 = 100_000.0;
+
+/// Ist diese Zahl als Menü-Priorität brauchbar? Untergruppen mit dem größten Float-Wert bleiben im
+/// Spiel leer: das Spiel wirft ihre Baupläne in die Sammelgruppe (gemessen an einem echten
+/// Spielstand, siehe docs/blueprint-groups.md).
+fn plausible_prioritaet(wert: f64) -> bool {
+    wert.is_finite() && wert.abs() <= PLAUSIBLE_PRIORITY_MAX
+}
+
+/// Gibt den Einträgen Zahlen, die das Spiel akzeptiert. Bestehende Einträge mit unbrauchbarer Zahl
+/// bekommen die Stelle, an der sie in der Liste stehen (0.0, 1.0, 2.0 …) – genau so nummeriert das
+/// Spiel selbst. Neu angelegte Gruppen und Untergruppen bekommen die nächste freie Stelle nach der
+/// höchsten sinnhaften Zahl derselben Liste. Eine Liste ohne Befund wird gar nicht angefasst und
+/// bleibt Byte für Byte gleich. Rückgabe: (neu nummerierte Gruppen, neu nummerierte Untergruppen).
+fn nummeriere_prioritaeten(tree: &mut [CategoryTree]) -> (i32, i32) {
+    let mut gruppen = 0;
+    let mut untergruppen = 0;
+
+    let hochste_gruppe = hochste_sinnhafte_prioritaet(tree.iter().filter(|kategorie| !kategorie.created).map(|kategorie| kategorie.menu_priority));
+    let mut naechste_gruppe = if hochste_gruppe.is_finite() { hochste_gruppe + 1.0 } else { 0.0 };
+
+    for (index, kategorie) in tree.iter_mut().enumerate() {
+        if kategorie.created {
+            kategorie.menu_priority = naechste_gruppe;
+            naechste_gruppe += 1.0;
+            gruppen += 1;
+        } else if !plausible_prioritaet(kategorie.menu_priority) {
+            kategorie.menu_priority = index as f64;
+            gruppen += 1;
+        }
+
+        if !kategorie.subs.iter().any(|sub| sub.created || !plausible_prioritaet(sub.menu_priority)) {
+            continue;
+        }
+
+        let hochste_untergruppe =
+            hochste_sinnhafte_prioritaet(kategorie.subs.iter().filter(|sub| !sub.created).map(|sub| sub.menu_priority));
+        let mut naechste_untergruppe = if hochste_untergruppe.is_finite() { hochste_untergruppe + 1.0 } else { 0.0 };
+
+        for (index, sub) in kategorie.subs.iter_mut().enumerate() {
+            if sub.created {
+                sub.menu_priority = naechste_untergruppe;
+                naechste_untergruppe += 1.0;
+                untergruppen += 1;
+            } else if !plausible_prioritaet(sub.menu_priority) {
+                sub.menu_priority = index as f64;
+                untergruppen += 1;
+            }
+        }
+    }
+
+    (gruppen, untergruppen)
+}
+
+/// Höchste brauchbare Priorität einer Liste, `NEG_INFINITY` ohne solchen Wert.
+fn hochste_sinnhafte_prioritaet(werte: impl Iterator<Item = f64>) -> f64 {
+    werte.filter(|wert| plausible_prioritaet(*wert)).fold(f64::NEG_INFINITY, f64::max)
 }
 
 /// Gruppe der Datei im Baum – fehlt sie, entsteht sie aus der ersten vorhandenen Gruppe.
@@ -2576,6 +2658,126 @@ mod tests {
         assert!(!neuer.utf16());
         assert_eq!(neuer.text, "Regal [Mk6]");
         assert_eq!(neuer.payload().len(), 12); // 11 Zeichen und die 0x00
+    }
+
+    fn untergruppe(name: &str, menu_priority: f64, created: bool) -> SubTree {
+        SubTree {
+            template: leerer_struct(),
+            name: name.to_string(),
+            is_undefined: false,
+            menu_priority,
+            created,
+            blueprints: Vec::new(),
+            original_name_bytes: HashMap::new(),
+        }
+    }
+
+    fn baumgruppe(name: &str, menu_priority: f64, created: bool, subs: Vec<SubTree>) -> CategoryTree {
+        CategoryTree {
+            template: leerer_struct(),
+            name: name.to_string(),
+            is_undefined: false,
+            icon_id: -1.0,
+            menu_priority,
+            created,
+            subs,
+        }
+    }
+
+    fn alle_prioritaeten(tree: &[CategoryTree]) -> Vec<f64> {
+        let mut werte = Vec::new();
+
+        for category in tree {
+            werte.push(category.menu_priority);
+
+            for sub in &category.subs {
+                werte.push(sub.menu_priority);
+            }
+        }
+
+        werte
+    }
+
+    #[test]
+    fn unbrauchbare_menu_prioritaeten_bekommen_eigene_zahlen() {
+        // Der größte Float-Wert (Bytes ff ff 7f 7f) ist das Gerüst, das das Spiel nicht akzeptiert:
+        // seine Untergruppen bleiben leer, die Baupläne landen in der Sammelgruppe.
+        let riesenwert = f32::MAX as f64;
+        let mut tree = vec![
+            baumgruppe("Unbestirn", riesenwert, false, vec![untergruppe("Unbestirn", riesenwert, false)]),
+            baumgruppe(
+                "Zug",
+                2.0,
+                false,
+                vec![untergruppe("Gleise", riesenwert, false), untergruppe("Bahnhof", 1.0, false), untergruppe("Weichen", riesenwert, false)],
+            ),
+            baumgruppe("Testgruppe 2", 0.0, true, vec![untergruppe("Testuntergruppe 2", riesenwert, true)]),
+        ];
+
+        let (gruppen, untergruppen) = nummeriere_prioritaeten(&mut tree);
+
+        // Unbrauchbare Zahlen bekommen ihre Listenstelle, so nummeriert auch das Spiel.
+        assert_eq!(tree[0].menu_priority, 0.0);
+        assert_eq!(tree[0].subs[0].menu_priority, 0.0);
+        assert_eq!(tree[1].subs[0].menu_priority, 0.0);
+        assert_eq!(tree[1].subs[2].menu_priority, 2.0);
+
+        // Gesunde Zahlen bleiben unangetastet.
+        assert_eq!(tree[1].menu_priority, 2.0);
+        assert_eq!(tree[1].subs[1].menu_priority, 1.0);
+
+        // Neu angelegte Einträge bekommen die nächste freie Stelle: Gruppe nach der höchsten
+        // vorhandenen Zahl (2.0 → 3.0), Untergruppe in ihrer Gruppe (ohne Vorrat → 0.0).
+        assert_eq!(tree[2].menu_priority, 3.0);
+        assert_eq!(tree[2].subs[0].menu_priority, 0.0);
+
+        assert_eq!((gruppen, untergruppen), (2, 4));
+        assert!(alle_prioritaeten(&tree).iter().all(|wert| plausible_prioritaet(*wert)));
+    }
+
+    #[test]
+    fn gesunde_menu_prioritaeten_bleiben_byte_genau_erhalten() {
+        let mut tree = vec![
+            baumgruppe("Undefined", 0.0, false, vec![untergruppe("Unbestimmt", 0.0, false), untergruppe("Unbestimmt [Mk6]", 1.0, false)]),
+            baumgruppe("Zug", 1.0, false, vec![untergruppe("Gleise", 0.0, false)]),
+        ];
+
+        let vorher = alle_prioritaeten(&tree);
+        let (gruppen, untergruppen) = nummeriere_prioritaeten(&mut tree);
+
+        assert_eq!((gruppen, untergruppen), (0, 0));
+        assert_eq!(alle_prioritaeten(&tree), vorher);
+    }
+
+    #[test]
+    fn einspielung_zahlt_neue_gruppen_und_fehlstellen_sinnhaft() {
+        // Dasselbe Bild wie im echten Spielstand: die Sammelgruppe trägt den größten Float-Wert,
+        // die neue Gruppe soll Baupläne aufnehmen können.
+        let riesenwert = f32::MAX as f64;
+        let mut tree = vec![baumgruppe("Unbestirn", riesenwert, false, vec![untergruppe("Unbestirn", riesenwert, false)])];
+        tree[0].subs[0].blueprints.push("1x4 Gleisblock".to_string());
+        tree[0].subs[0].is_undefined = true;
+        tree[0].is_undefined = true;
+
+        let file = BlueprintGroupFile {
+            categories: vec![gruppe("Zug", vec![("Gleise", vec!["1x4 Gleisblock"])])],
+            ..BlueprintGroupFile::default()
+        };
+
+        let changes = merge(&mut tree, &file, None, false).unwrap();
+
+        assert_eq!(changes.new_categories, 1);
+        assert_eq!(changes.new_sub_categories, 1);
+        assert!(changes.priority_fixes > 0);
+        assert!(changes.any_change());
+
+        // Kein einziger Wert bleibt jenseits dessen, was das Spiel schreibt (gemessen 0.0 bis 12.0).
+        for wert in alle_prioritaeten(&tree) {
+            assert!(plausible_prioritaet(wert), "unbrauchbare Priorität {wert}");
+        }
+
+        assert_eq!(tree[1].subs[0].blueprints, vec!["1x4 Gleisblock".to_string()]);
+        assert!(tree[0].subs[0].blueprints.is_empty());
     }
 
     #[test]
