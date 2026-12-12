@@ -260,7 +260,7 @@ gemessen, dass eingetragene Baupläne im Menü unter **Unbestimmt** landeten:
 | nach `groups-apply` (damalige Fassung) | 59 | **59** | **316** |
 | derselbe Spielstand nach dem Neuladen im Spiel | 59 | 59 | 316 (alle in „Unbestimmt“) |
 | späterer Auto-Spielstand des Spiels | 61 | 22 | 0 (die kaputten Untergruppen sind leer) |
-| Auto-Spielstand nach der Einspielung mit Nummerierung | 61 | **0** | 25 in neun Untergruppen |
+| derselbe Stand nach Neuladen und neuem Speichern im Spiel | 61 | **0** | 25 in neun Untergruppen, 283 in der Sammelgruppe |
 | Spielstand `<SPIELSTAND-FREIGABE>` (nur vom Spiel geschrieben) | 19 | 0 | 9 |
 | Referenz-Spielstand `sample.sav` (Prüfsummen-Läufe) | 26 | 0 | 147 |
 
@@ -279,6 +279,10 @@ gemessen, dass eingetragene Baupläne im Menü unter **Unbestimmt** landeten:
   (die Byte-Identität des geschriebenen Arrays gegen den vom Spiel geschriebenen Spielstand bleibt erhalten).
   Der Bericht meldet das als „N Prioritäten neu nummeriert“ / „N menu priorities renumbered“,
   drei Prüfungen im Kernmodul (`save_groups::tests`) decken Nummerierung, Unversehrtheit und Einspielung ab.
+* **Nachmesserfolg im Spiel:** Nach Neuladen und neuem Speichern desselben Stands zeigt das Baupläne-Menü
+  die Gruppen gefüllt (`Zug` → `Gleise` 4, `Bahnhof` 3, `Strecke` 3, `Warenlager` 2), die Nachmessung der
+  vom Spiel geschriebenen Datei meldet **61 Untergruppen, 0 mit Riesenwert, 316 Namen** – davon 25 neu
+  eingetragene in neun Untergruppen, 283 verbleiben in der Sammelgruppe.
 
 ---
 

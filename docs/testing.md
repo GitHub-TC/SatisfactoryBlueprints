@@ -1810,6 +1810,7 @@ jeder Untergruppe von `mBlueprintCategoryRecords` nach demselben Weg wie das Ker
 | dieselbe Datei nach dem Neuladen im Spiel | 59 | 59 | 316, alle in „Unbestimmt“ |
 | Auto-Spielstand des Spiels danach | 61 | 22 | 0 (die 22 sind leer) |
 | Einspielung mit neuer Nummerierung | 61 | **0** | 25 in neun Untergruppen |
+| derselbe Stand nach Neuladen und neuem Speichern im Spiel | 61 | **0** | 25 in neun Untergruppen, 283 in der Sammelgruppe |
 | `<SPIELSTAND-FREIGABE>` (nur vom Spiel geschrieben) | 19 | 0 | 9 |
 | eingefrorener Referenz-Spielstand `sample.sav` | 26 | 0 | 147 |
 
@@ -1824,7 +1825,7 @@ Nach dem Fix (`nummeriere_prioritaeten` am Ende von `merge`) läuft dieselbe Ein
 die Nachmessung der geschriebenen Datei meldet **0** Untergruppen mit Riesenwert, 61 Untergruppen und
 316 Namen. Die Prüfung der drei Zielgruppen vor dem Einspielen (`Gleise` 4, `Testuntergruppe` 5,
 `Testuntergruppe 2` 3, 283 in der Sammelgruppe) ist dokumentiert; ob das **Spiel** diese Datei im
-Blueprint-Menü zeigt, steht noch aus.
+Blueprint-Menü zeigt, ist jetzt bestätigt: Nach dem Neuladen und erneuten Speichern desselben Stands meldet die Nachmessung **61 Untergruppen, 0 mit Riesenwert, 316 Namen** – `Gleise` 4, `Bahnhof` 3, `Strecke` 3, `Warenlager` 2, `Station` 2, `Flugplatz` 1, `Fundamente Betonplatten` 2, `Pfeiler` 2, `AKW` 2, `Mixer` 2, `GoldenGate` 2, dazu `Testuntergruppe` 5 und `Testuntergruppe 2` 3; 283 Namen bleiben in der Sammelgruppe. Das Menü zeigt die Untergruppen gefüllt (Bildschirmfoto des Spiels, 12.12.2026).
 
 Suite-Läufe nach dem Fix (Stand dieser Runde):
 
